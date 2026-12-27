@@ -984,3 +984,5 @@ input[type="range"].mix-range{ accent-color:var(--pink) }
 /* v48: MusicDel search row */
 .md-search{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
 .md-search .auth-input{flex:1;min-width:200px}
+
+.ss-card{margin-top:14px}

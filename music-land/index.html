@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=49">
 </head>
 <body>
 
@@ -256,7 +256,7 @@
         <div class="cat-grid" id="browse-decades"></div>
         <h3 class="cat-title" data-i18n="cat_platform">By Platform</h3>
         <div class="cat-grid" id="browse-platforms"></div>
-        <h3 class="cat-title" data-i18n="md_title">MusicDel — Full Songs</h3>
+        <h3 class="cat-title" data-i18n="md_title">Full Songs — MusicDel · ValaMusic · BeMelody</h3>
         <div class="md-search">
           <input id="md-query" class="auth-input" data-i18n-ph="md_ph" placeholder="Search a song or singer on MusicDel…" onkeydown="if(event.key==='Enter')runMusicDelSearch()">
           <button class="btn btn-primary btn-sm" onclick="runMusicDelSearch()" data-i18n="md_search">Search</button>
@@ -264,6 +264,10 @@
         </div>
         <p class="np-about" data-i18n="md_note" style="margin:6px 0 12px">Full MP3 songs found live on musicdel.ir — tap play and they stream in full quality.</p>
         <div id="md-results"></div>
+        <div class="md-search ss-card">
+          <a class="btn btn-ghost btn-sm" href="https://songsara.net/" target="_blank" rel="noopener">🎧 <span data-i18n="ss_open">SongSara — instrumental archive (opens site)</span></a>
+          <span class="np-about" data-i18n="ss_note">SongSara blocks automated access, so it opens in your browser.</span>
+        </div>
       </section>
 
       <!-- RESULTS -->
@@ -529,8 +533,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=48"></script>
-<script src="app.js?v=48"></script>
+<script src="data.js?v=49"></script>
+<script src="app.js?v=49"></script>
 <div class="install-modal" id="install-modal" onclick="if(event.target===this)closeInstall()">
   <div class="install-card">
     <button class="install-x" onclick="closeInstall()" aria-label="Close">✕</button>

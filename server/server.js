@@ -160,6 +160,28 @@ async function handleApi(req, res, pathname) {
 
   if (pathname === '/api/health' && method === 'GET') return sendJson(res, 200, { ok: true, time: Date.now() });
 
+  // Full-song source proxy: lets the web/PWA build reach the Persian
+  // download-site APIs (MusicDel / ValaMusic / BeMelody / SongSara) even
+  // when a browser blocks them via CORS. Allowlisted hosts only.
+  if (pathname === '/api/src-proxy' && method === 'GET') {
+    let u = '';
+    try { u = new URL(req.url, 'http://localhost').searchParams.get('u') || ''; } catch (e) { u = ''; }
+    const SRC_HOSTS = ['musicdel.ir', 'behmelody.in', 'vmusic.ir', 'songsara.net'];
+    let target = null;
+    try { target = new URL(u); } catch (e) { target = null; }
+    if (!target || target.protocol !== 'https:' || !SRC_HOSTS.some(h => target.hostname === h || target.hostname.endsWith('.' + h))) return sendJson(res, 400, { error: 'bad_source' });
+    try {
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 9000);
+      const r = await fetch(target.href, { signal: ctrl.signal, headers: { 'User-Agent': 'Mozilla/5.0 MusicLand', 'Accept': 'application/json' } });
+      clearTimeout(to);
+      const body = await r.text();
+      res.writeHead(r.ok ? 200 : 502, { 'Content-Type': (r.headers.get('content-type') || 'application/json; charset=utf-8'), 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
+      res.end(body);
+    } catch (e) { return sendJson(res, 502, { error: 'source_unreachable' }); }
+    return;
+  }
+
   if (pathname === '/api/auth/otp/request' && method === 'POST') {
     const b = await readBody(req);
     const contact = normalizeContact(b.contact);
@@ -281,7 +303,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon'
 };
-const SHELL_PATH = '/v48'; // bump per release: stale clients cached at '/' escape to a fresh path
+const SHELL_PATH = '/v49'; // bump per release: stale clients cached at '/' escape to a fresh path
 function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname);
   if (rel === '/' || rel === '' || rel === '/index.html') {
