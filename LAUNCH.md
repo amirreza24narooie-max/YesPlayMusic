@@ -17,6 +17,9 @@
 > توی ریپو برو Settings ← Pages ← Source رو روی **GitHub Actions** بذار — بعدش خودکار منتشر می‌شه.
 
 ### APK اندروید (فایل نصبی واقعی)
+
+**دانلود مستقیم فایل نصبی (آماده):** https://github.com/amirreza24narooie-max/YesPlayMusic/releases/download/v1.0.0/MusicLand.apk
+
 پوشه `mobile/` آماده‌ست. روی کامپیوترت (با Android Studio):
 `cd mobile` و `npm install` و `npm run build:debug` — فایل APK ساخته می‌شه و می‌تونی براش بفرستی.
 راهنمای کامل: `mobile/README.md`
