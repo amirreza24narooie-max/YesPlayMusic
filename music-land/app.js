@@ -79,6 +79,7 @@ function save(){
   localStorage.setItem('ml_history', JSON.stringify(state.history));
   localStorage.setItem('ml_following', JSON.stringify(state.following));
   localStorage.setItem('ml_xp', state.xp);
+  queueDataSync();
 }
 function toast(msg){ const el=$('#toast'); if(!el) return; el.textContent=msg; el.classList.add('show'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('show'),2600); }
 function addXP(n){ state.xp+=n; save(); renderPassport(); }
@@ -1615,6 +1616,116 @@ function renderVenueDetail(){
   bindArts();
 }
 
+// ---------- SERVER API (auto-detected; local mode fallback) ----------
+let apiMode=false;
+let apiPending=null;
+let syncTimer=null;
+let syncing=false;
+async function apiFetch(path,opts){
+  const r=await fetch('/api'+path,opts||{});
+  let j={};
+  try{ j=await r.json(); }catch(e){}
+  return {status:r.status,data:j};
+}
+function authHeaders(){
+  let tok=null;
+  try{ tok=localStorage.getItem('ml_token'); }catch(e){}
+  return tok?{Authorization:'Bearer '+tok}:{};
+}
+async function apiPost(path,body){
+  return apiFetch(path,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify(body||{})});
+}
+async function apiGet(path){ return apiFetch(path,{headers:authHeaders()}); }
+function collectSyncData(){
+  return {favorites:state.favorites,visited:state.visited,playlists:state.playlists,history:state.history,following:state.following,xp:state.xp,plays:state.plays,listenSec:state.listenSec,quizBest:state.quizBest};
+}
+function queueDataSync(){
+  if(!apiMode||syncing) return;
+  let tok=null;
+  try{ tok=localStorage.getItem('ml_token'); }catch(e){}
+  if(!tok) return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(async()=>{
+    try{ await apiPost('/me/data',{data:collectSyncData()}); }catch(e){}
+  },800);
+}
+async function syncFromServer(){
+  try{
+    const r=await apiGet('/me/data');
+    if(r.status!==200||!r.data||!r.data.data) return;
+    const d=r.data.data;
+    syncing=true;
+    if(Array.isArray(d.favorites)) state.favorites=d.favorites;
+    if(Array.isArray(d.visited)) state.visited=d.visited;
+    if(Array.isArray(d.playlists)) state.playlists=d.playlists;
+    if(Array.isArray(d.history)) state.history=d.history;
+    if(Array.isArray(d.following)) state.following=d.following;
+    if(typeof d.xp==='number') state.xp=d.xp;
+    if(d.plays&&typeof d.plays==='object') state.plays=d.plays;
+    if(typeof d.listenSec==='number') state.listenSec=d.listenSec;
+    if(typeof d.quizBest==='number') state.quizBest=d.quizBest;
+    save(); saveStats();
+    syncing=false;
+    renderAll();
+  }catch(e){ syncing=false; }
+}
+function finishApiLogin(data){
+  try{ localStorage.setItem('ml_token',data.token); }catch(e){}
+  apiPending=null;
+  hideOtpUI();
+  const u=data.user||{};
+  state.isAdmin=!!u.admin;
+  setSession({id:u.id,name:u.name,contact:u.contact,isAdmin:!!u.admin});
+  updateAdminUI();
+  syncFromServer();
+  toast(tf('auth_welcome',{n:String(u.name||'Admin').split(' ')[0]}));
+}
+async function verifyOtpApi(){
+  const v=fieldVal('#otp-input').trim();
+  const p=apiPending;
+  try{
+    if(p.mode==='signup'){
+      const r=await apiPost('/auth/register',{name:p.name,contact:p.contact,password:p.password,code:v});
+      if(r.status!==200||!r.data.token){
+        authErr('#otp-err',r.data.error==='expired'?'otp_expired':(r.data.error==='too_many'?'otp_too_many':'otp_wrong'));
+        return;
+      }
+      finishApiLogin(r.data);
+    } else {
+      const r=await apiPost('/auth/login/verify',{contact:p.contact,code:v});
+      if(r.status!==200||!r.data.token){
+        authErr('#otp-err',r.data.error==='expired'?'otp_expired':(r.data.error==='too_many'?'otp_too_many':'otp_wrong'));
+        return;
+      }
+      finishApiLogin(r.data);
+    }
+  }catch(e){ authErr('#otp-err','otp_wrong'); }
+}
+async function apiInit(){
+  try{
+    const h=await apiFetch('/health');
+    if(!h.data||h.data.ok!==true) return;
+    apiMode=true;
+    let tok=null;
+    try{ tok=localStorage.getItem('ml_token'); }catch(e){}
+    if(!tok) return;
+    const me=await apiGet('/me');
+    if(me.status===200&&me.data.user){
+      const u=me.data.user;
+      state.isAdmin=!!u.admin;
+      setSession({id:u.id,name:u.name,contact:u.contact,isAdmin:!!u.admin});
+      updateAdminUI();
+      await syncFromServer();
+    } else {
+      try{ localStorage.removeItem('ml_token'); }catch(e){}
+    }
+  }catch(e){}
+}
+function adminUsersHTML(list){
+  if(!list||!list.length) return `<p style="color:var(--muted);margin-top:8px">${t('admin_users_empty')}</p>`;
+  return `<div class="admin-users">${list.slice().sort((a,b)=>b.createdAt-a.createdAt).map(u=>`<div class="admin-user-row"><span class="user-avatar sm">${esc(String(u.name||'?').trim().charAt(0).toUpperCase())}</span><div class="admin-user-meta"><b>${esc(u.name)}</b><small>${esc(maskContact(u.contact||''))} • ${new Date(u.createdAt).toLocaleDateString(state.lang==='fa'?'fa-IR':'en-US')}</small></div><button class="act-btn" onclick="deleteUser('${u.id}')">${icon('x')}</button></div>`).join('')}</div>`;
+}
+
 // ---------- AUTH / USER ACCOUNTS ----------
 function loadUsers(){ try{ return JSON.parse(localStorage.getItem('ml_users')||'[]'); }catch(e){ return []; } }
 function saveUsers(u){ try{ localStorage.setItem('ml_users',JSON.stringify(u)); }catch(e){} }
@@ -1662,7 +1773,7 @@ function authErr(sel,key){
   if(el) el.textContent=key?t(key):'';
 }
 function fieldVal(sel){ const el=$(sel); return el?(el.value||''):''; }
-function signupUser(){
+async function signupUser(){
   const name=fieldVal('#su-name').trim();
   const contact=normalizeAdminInput(fieldVal('#su-contact'));
   const pass=fieldVal('#su-pass');
@@ -1674,6 +1785,22 @@ function signupUser(){
   const users=loadUsers();
   if(users.some(u=>u.contact===contact)) return authErr('#su-err','auth_err_exists');
   const pe=$('#su-pass'); if(pe) pe.value='';
+  if(apiMode){
+    if(isPhoneContact(contact)){
+      const r=await apiPost('/auth/otp/request',{contact:contact,purpose:'register'});
+      if(r.status!==200) return authErr('#su-err','auth_err_contact');
+      apiPending={mode:'signup',contact:contact,name:name,password:pass};
+      showOtpUI();
+      if(r.data.devCode){ const dEl=$('#otp-demo-code'); if(dEl) dEl.textContent=r.data.devCode; const sub=$('#otp-sub'); if(sub) sub.textContent=tf('otp_sub',{c:contact}); }
+      startOtpTimer();
+      toast(tf('otp_sent',{c:maskContact(contact)}));
+      return;
+    }
+    const r=await apiPost('/auth/register',{name:name,contact:contact,password:pass});
+    if(r.status!==200||!r.data.token) return authErr('#su-err',r.data.error==='exists'?'auth_err_exists':'auth_err_invalid');
+    finishApiLogin(r.data);
+    return;
+  }
   if(isPhoneContact(contact)){
     sendOtp('signup',{contact:contact,name:name,passHash:hashPassword(contact,pass)});
     return;
@@ -1683,12 +1810,26 @@ function signupUser(){
   setSession(user);
   toast(tf('auth_welcome',{n:name.split(' ')[0]}));
 }
-function loginUser(){
+async function loginUser(){
   const contact=normalizeAdminInput(fieldVal('#li-contact'));
   const pass=fieldVal('#li-pass');
   authErr('#login-err',null);
   if(!contact||!pass) return authErr('#login-err','auth_err_fields');
   if(ADMIN_HASHES.includes(adminHash(contact))) return authErr('#login-err','admin_use_panel');
+  if(apiMode){
+    const r=await apiPost('/auth/login',{contact:contact,password:pass});
+    if(r.status!==200) return authErr('#login-err','auth_err_invalid');
+    if(r.data.otpRequired){
+      apiPending={mode:'login',contact:contact,password:pass};
+      showOtpUI();
+      if(r.data.devCode){ const dEl=$('#otp-demo-code'); if(dEl) dEl.textContent=r.data.devCode; const sub=$('#otp-sub'); if(sub) sub.textContent=tf('otp_sub',{c:contact}); }
+      startOtpTimer();
+      toast(tf('otp_sent',{c:maskContact(contact)}));
+      return;
+    }
+    finishApiLogin(r.data);
+    return;
+  }
   const u=loadUsers().find(x=>x.contact===contact);
   if(!u||u.pass!==hashPassword(contact,pass)) return authErr('#login-err','auth_err_invalid');
   const pe=$('#li-pass'); if(pe) pe.value='';
@@ -1702,6 +1843,8 @@ function loginUser(){
 function logoutUser(){
   const wasAdmin=!!(state.currentUser&&state.currentUser.isAdmin);
   clearSession();
+  apiPending=null;
+  try{ localStorage.removeItem('ml_token'); }catch(e){}
   if(wasAdmin){
     state.isAdmin=false;
     try{ localStorage.removeItem('ml_admin'); }catch(e){}
@@ -1750,7 +1893,7 @@ function startOtpTimer(){
   otpSentAt=Date.now();
   const upd=()=>{
     const btn=$('#otp-resend');
-    if(!btn||!pendingOtp){ clearInterval(otpTimerInt); return; }
+    if(!btn||(!pendingOtp&&!apiPending)){ clearInterval(otpTimerInt); return; }
     const cool=Math.max(0,Math.ceil((30000-(Date.now()-otpSentAt))/1000));
     if(cool>0){ btn.textContent=tf('otp_resend_in',{s:cool}); btn.classList.add('otp-cool'); }
     else { btn.textContent=t('otp_resend'); btn.classList.remove('otp-cool'); }
@@ -1770,18 +1913,34 @@ function sendOtp(mode,data){
   toast(tf('otp_sent',{c:maskContact(data.contact)}));
 }
 function resendOtp(){
+  if(apiMode&&apiPending){
+    if(Date.now()-otpSentAt<30000) return;
+    (async()=>{
+      const p=apiPending;
+      let r;
+      if(p.mode==='signup') r=await apiPost('/auth/otp/request',{contact:p.contact,purpose:'register'});
+      else r=await apiPost('/auth/login',{contact:p.contact,password:p.password});
+      if(r.status===200){
+        if(r.data.devCode){ const dEl=$('#otp-demo-code'); if(dEl) dEl.textContent=r.data.devCode; }
+        startOtpTimer();
+        toast(tf('otp_sent',{c:maskContact(p.contact)}));
+      }
+    })();
+    return;
+  }
   if(!pendingOtp) return;
   if(Date.now()-otpSentAt<30000) return;
   const p=pendingOtp;
   sendOtp(p.mode,{contact:p.contact,name:p.name,passHash:p.passHash,userId:p.userId});
 }
 function cancelOtp(){
-  pendingOtp=null;
+  pendingOtp=null; apiPending=null;
   clearInterval(otpTimerInt);
   authErr('#otp-err',null);
   hideOtpUI();
 }
 function verifyOtp(){
+  if(apiMode&&apiPending) return verifyOtpApi();
   const v=fieldVal('#otp-input').trim();
   if(!pendingOtp) return;
   if(Date.now()>pendingOtp.exp){
@@ -1864,6 +2023,19 @@ function adminLogin(){
   const inp=$('#admin-input');
   const contact=normalizeAdminInput(inp?inp.value:'');
   const pass=fieldVal('#admin-pass');
+  if(apiMode){
+    (async()=>{
+      const r=await apiPost('/auth/admin/login',{contact:contact,password:pass});
+      if(r.status===200&&r.data.token){
+        closeModal('admin-modal');
+        if(inp) inp.value='';
+        const pp=$('#admin-pass'); if(pp) pp.value='';
+        finishApiLogin(r.data);
+        showView('admin');
+      } else toast(t('admin_denied'));
+    })();
+    return;
+  }
   if(contact&&ADMIN_HASHES.includes(adminHash(contact))&&adminPassOk(pass)){
     state.isAdmin=true;
     try{ localStorage.setItem('ml_admin','1'); }catch(e){}
@@ -1924,8 +2096,8 @@ function renderAdmin(){
     </div>
     <div class="card" style="margin-top:16px"><b>${t('admin_stat_top')}</b><p style="color:var(--muted);margin-top:6px">${top?esc(top.t)+' — '+esc(top.a)+' • '+top.score:''}</p></div>
     <div class="card" style="margin-top:16px">
-      <b>${t('admin_users_title')} (${loadUsers().length})</b>
-      ${loadUsers().length?`<div class="admin-users">${loadUsers().slice().sort((a,b)=>b.createdAt-a.createdAt).map(u=>`<div class="admin-user-row"><span class="user-avatar sm">${esc(String(u.name||'?').trim().charAt(0).toUpperCase())}</span><div class="admin-user-meta"><b>${esc(u.name)}</b><small>${esc(maskContact(u.contact||''))} • ${new Date(u.createdAt).toLocaleDateString(state.lang==='fa'?'fa-IR':'en-US')}</small></div><button class="act-btn" onclick="deleteUser('${u.id}')">${icon('x')}</button></div>`).join('')}</div>`:`<p style="color:var(--muted);margin-top:8px">${t('admin_users_empty')}</p>`}
+      <b>${t('admin_users_title')} <span id="admin-users-count">(${loadUsers().length})</span></b>
+      <div id="admin-users-list">${adminUsersHTML(loadUsers())}</div>
     </div>
     <div class="card" style="margin-top:16px">
       <b>${t('admin_change_pass')}</b>
@@ -1940,6 +2112,14 @@ function renderAdmin(){
       <button class="btn btn-ghost" onclick="clearLiveCache()">${icon('x','sm')}${t('admin_clear_cache')}</button>
       <button class="btn btn-ghost" onclick="adminLogout()" style="margin-inline-start:auto">${icon('logout','sm')}${t('admin_logout')}</button>
     </div>`;
+  if(apiMode){
+    apiGet('/admin/users').then(r=>{
+      if(r.status===200&&r.data.users){
+        const el=$('#admin-users-list'); if(el) el.innerHTML=adminUsersHTML(r.data.users);
+        const cnt=$('#admin-users-count'); if(cnt) cnt.textContent='('+r.data.users.length+')';
+      }
+    }).catch(()=>{});
+  }
 }
 
 // ---------- LIVE SEARCH (real Apple Music catalog via iTunes Search API) ----------
@@ -2074,6 +2254,7 @@ function loadStats(){
 }
 function saveStats(){
   try{ localStorage.setItem('ml_stats',JSON.stringify({plays:state.plays,listenSec:state.listenSec})); }catch(e){}
+  queueDataSync();
 }
 function bumpListen(){
   const now=Date.now();
@@ -2286,6 +2467,14 @@ function renderQuizEnd(){
 
 // ---------- ADMIN: USER MANAGEMENT ----------
 function deleteUser(id){
+  if(apiMode){
+    (async()=>{
+      try{ await apiFetch('/admin/users/'+encodeURIComponent(id),{method:'DELETE',headers:authHeaders()}); }catch(e){}
+      toast(t('admin_user_deleted'));
+      renderAdmin();
+    })();
+    return;
+  }
   saveUsers(loadUsers().filter(u=>u.id!==id));
   if(state.currentUser&&state.currentUser.id===id) clearSession();
   toast(t('admin_user_deleted'));
@@ -2309,6 +2498,7 @@ function applySavedTheme(){
 state.contexts={};
 restoreSession();
 loadStats();
+apiInit();
 applySavedTheme();
 applyI18n();
 if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }
