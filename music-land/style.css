@@ -780,3 +780,25 @@ body::before{background:
   .p-main{width:46px;height:46px}
   .content{padding-bottom:calc(var(--player-h) + var(--tabs-h) + env(safe-area-inset-bottom,0px) + 66px)}
 }
+
+/* ===== v27: home hero card, chart top-3 gold, sticky chart tabs, player affordances ===== */
+.hero-card{margin-top:22px;display:flex;gap:20px;align-items:center;background:linear-gradient(120deg,hsl(var(--hero-h,280) 48% 21%),var(--card) 72%);border:1px solid var(--line2);border-radius:22px;padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.4)}
+.hero-art{width:148px;height:148px;flex-shrink:0}
+.hero-art .art{width:100%;height:100%;border-radius:16px}
+.hero-body{min-width:0}
+.hero-eyebrow{font-size:11px;font-weight:800;letter-spacing:1.6px;color:#f9a8d4;text-transform:uppercase}
+.hero-body h3{font-size:clamp(22px,3.4vw,30px);font-weight:850;letter-spacing:-.4px;margin:6px 0 4px}
+.hero-body p{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hero-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn-hero-play{background:var(--grad);color:#fff;box-shadow:0 10px 28px rgba(236,72,153,.4)}
+.btn-hero-play:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(236,72,153,.55)}
+@media(max-width:640px){.hero-art{width:104px;height:104px}.hero-card{padding:16px;gap:14px}}
+/* chart: gold top-3 ranks + highlighted #1 row */
+.track .rank.top{width:30px;height:30px;background:linear-gradient(135deg,#f59e0b,#facc15);color:#2a1802;font-weight:900;box-shadow:0 4px 14px rgba(245,158,11,.45)}
+#chart-list .track:first-child,#home-live-list .track:first-child{background:linear-gradient(120deg,rgba(245,158,11,.13),rgba(236,72,153,.05) 55%,transparent)}
+#chart-list .track:first-child{border-color:rgba(245,158,11,.3)}
+/* chart period tabs stick under the topbar while scrolling the chart */
+#chart-period-tabs{position:sticky;top:67px;z-index:60;background:rgba(8,8,15,.85);backdrop-filter:blur(14px)}
+/* player: title block visibly clickable */
+.p-info{cursor:pointer}
+.p-art{cursor:pointer}
