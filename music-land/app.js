@@ -216,21 +216,22 @@ try{ audio = typeof Audio!=='undefined' ? new Audio() : null; }catch(e){ audio=n
 if(audio){
   audio.preload='none';
   try{ audio.volume = isNaN(state.volume)?0.8:Math.min(1,Math.max(0,state.volume)); }catch(e){}
-  audio.addEventListener('playing', ()=>{ state.real=true; { const ck=state.current&&state.current.key; if(!state.yt){ if(state.srcKind==='yt-audio') setSrcBadge('FULL SONG • YOUTUBE'); else if(ck&&mediaCache[ck]&&mediaCache[ck].full&&audio.duration>=45) setSrcBadge('FULL SONG • '+(mediaCache[ck].srcLabel||'AUDIUS')); else if(state.srcKind!=='offline') setSrcBadge('PREVIEW 30s'); } } updatePlayerUI(); });
+  audio.addEventListener('playing', ()=>{ state.real=true; { const ck=state.current&&state.current.key; if(!state.yt){ if(state.srcKind==='yt-audio'||state.srcKind==='cobalt') setSrcBadge('FULL SONG • YOUTUBE'); else if(ck&&mediaCache[ck]&&mediaCache[ck].full&&audio.duration>=45) setSrcBadge('FULL SONG • '+(mediaCache[ck].srcLabel||'AUDIUS')); else if(state.srcKind!=='offline') setSrcBadge('PREVIEW 30s'); } } updatePlayerUI(); });
   audio.addEventListener('timeupdate', ()=>{ if(state.real && audio.duration){ state.progress=audio.currentTime; paintProgress(); bumpListen(); } });
   audio.addEventListener('loadedmetadata', ()=>{
     const ck=state.current&&state.current.key;
-    if(audio.duration>0 && (state.srcKind==='yt-audio'||state.srcKind==='fullfile')) state.duration=audio.duration;
+    if(audio.duration>0 && (state.srcKind==='yt-audio'||state.srcKind==='cobalt'||state.srcKind==='fullfile')) state.duration=audio.duration;
     if(ck && state.srcKind==='fullfile' && audio.duration>0 && audio.duration<45){
       if(mediaCache[ck]){ mediaCache[ck].full=false; persistMedia(); }
       const g=getByKey(ck);
       if(g) kickYT(ck,g);
-      tryDirectAudio(ck);
+      tryCobaltPlay(ck);
     }
     if(state.real) updatePlayerUI();
   });
   audio.addEventListener('ended', ()=>{ if(state.current) onTrackEnded(); });
   audio.addEventListener('error', ()=>{
+    if(state.srcKind==='cobalt'&&state.current){ state.srcKind=''; tryDirectAudio(state.current.key); return; }
     if(state.srcKind==='yt-audio'&&state.current){ tryDirectAudio(state.current.key); return; }
     if(state.real){ state.real=false; if(state.playing) startTimer(); }
   });
@@ -270,6 +271,7 @@ function warmResolve(keys,n){
 const directState={};
 function tryDirectAudio(key,preferredId){
   if(!key||!audio||!state.current||state.current.key!==key||state.yt) return;
+  if(state.srcKind==='cobalt') return;
   const id=preferredId||ytCache[key]||(ytAlt[key]&&ytAlt[key][0]);
   if(!id) return;
   const st=directState[key]||(directState[key]={i:0});
@@ -291,8 +293,8 @@ function handleYtError(){
     const alts=ytAlt[ck];
     if(alts&&alts.length){ const nx=alts.shift(); ytCache[ck]=nx; saveYTCache(); ytPlayId(nx,ck,playToken); return; }
     state.yt=false; setSrcBadge('');
-    tryDirectAudio(ck,deadId);
-    if(state.srcKind==='yt-audio') return;
+    tryCobaltPlay(ck,deadId);
+    if(state.srcKind==='yt-audio'||state.srcKind==='cobalt') return;
     if(mediaCache[ck] && mediaCache[ck].preview) loadReal(ck,true);
     else { enqueueMedia(ck); armSourceWatchdog(ck); }
   }
@@ -411,12 +413,37 @@ function ytResolveList(title,artist,key){
   });
 }
 function ytResolve(title,artist,key){ return ytResolveList(title,artist,key).then(ids=>ids&&ids.length?ids[0]:null); }
+const cobaltInflight={};
+async function tryCobaltPlay(key,preferredId){
+  if(!key||!audio||!state.current||state.current.key!==key||state.yt) return;
+  if(state.srcKind==='yt-audio'||state.srcKind==='cobalt') return;
+  const id=preferredId||ytCache[key]||(ytAlt[key]&&ytAlt[key][0]);
+  if(!id||cobaltInflight[key]) return;
+  cobaltInflight[key]=true;
+  state.srcKind='cobalt';
+  let to=null;
+  const fail=()=>{ cobaltInflight[key]=false; if(state.srcKind==='cobalt') state.srcKind=''; tryDirectAudio(key,id); };
+  try{
+    const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    if(ctrl) to=setTimeout(()=>{ try{ctrl.abort();}catch(e){} },8000);
+    const r=await fetch('https://api.cobalt.tools/',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({url:'https://www.youtube.com/watch?v='+id,downloadMode:'audio',audioFormat:'mp3'}),signal:ctrl?ctrl.signal:undefined});
+    if(to)clearTimeout(to);
+    const j=await r.json();
+    cobaltInflight[key]=false;
+    if(!j||!j.url||(j.status!=='tunnel'&&j.status!=='redirect')){ fail(); return; }
+    if(!state.current||state.current.key!==key||state.yt){ if(state.srcKind==='cobalt') state.srcKind=''; return; }
+    audio.dataset.key=key; state.srcKind='cobalt'; state.real=false;
+    audio.src=j.url;
+    if(state.playing){ const pr=audio.play(); if(pr&&pr.catch) pr.catch(()=>{ if(state.srcKind==='cobalt'){ state.srcKind=''; tryDirectAudio(key,id); } }); }
+    setSrcBadge('FULL SONG • YOUTUBE');
+  }catch(e){ if(to)clearTimeout(to); fail(); }
+}
 function parkPendingYT(id,key,tok){
   const pk={id:id,key:key,tok:tok}; pendingYT=pk;
   setTimeout(()=>{
     if(pendingYT===pk && state.current && state.current.key===key){
       pendingYT=null;
-      tryDirectAudio(key,id);
+      tryCobaltPlay(key,id);
     }
   },4000);
 }
@@ -1724,7 +1751,8 @@ async function runSourceHealth(){
     ['Audius','https://discoveryprovider.audius.co/v1/tracks/search?query=test&limit=1&app_name=MusicLand'],
     ['Archive.org','https://archive.org/advancedsearch.php?q=test&rows=1&output=json'],
     ['Apple Music charts','https://itunes.apple.com/us/rss/topsongs/limit=1/json'],
-    ['Deezer charts','https://api.deezer.com/chart/0/tracks?limit=1']
+    ['Deezer charts','https://api.deezer.com/chart/0/tracks?limit=1'],
+    ['Cobalt tunnel','https://api.cobalt.tools/']
   ];
   const rows=[];
   for(const pair of targets){
@@ -3661,7 +3689,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='45';
+const SHELL_VER='46';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{
