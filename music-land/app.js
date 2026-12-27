@@ -196,6 +196,8 @@ async function fetchMedia(key){
     }catch(e){}
   }
   if(!art) art=genCover(g.t);
+  const exFull=mediaCache[key];
+  if(exFull&&exFull.full&&exFull.preview){ if(!exFull.art&&art){ exFull.art=art; applyArt(key); } persistMedia(); if(state.current&&state.current.key===key) onMediaForCurrent(key); return; }
   mediaCache[key]={done:true,art:art,preview:preview,full:!!audiusFull,srcLabel:audiusFull?'AUDIUS':''};
   persistMedia(); applyArt(key);
   if(state.current && state.current.key===key) onMediaForCurrent(key);
@@ -248,6 +250,18 @@ function loadReal(key,fromStart){
     return true;
   }catch(e){ return false; }
 }
+function upgradeToFullIfCurrent(key,force){
+  if(!state.current||state.current.key!==key||!state.playing) return false;
+  const m=mediaCache[key];
+  if(!m||!m.full||!m.preview) return false;
+  if(state.srcKind==='fullfile'&&audio&&audio.dataset.key===key&&state.real) return true;
+  if(state.yt){
+    if(state.ytOk&&!force) return false; // embed is audibly playing the full song — leave it
+    try{ if(ytPlayer) ytPlayer.pauseVideo(); }catch(e){}
+    state.yt=false;
+  }
+  return loadReal(key,true);
+}
 function onMediaForCurrent(key){
   if(!state.playing || state.real) return;
   if(state.progress<=12) loadReal(key,true);
@@ -289,6 +303,7 @@ function handleYtError(){
   if(!ck) return;
   const deadId=ytCache[ck]||null;
   if(ck && ytCache[ck]){ delete ytCache[ck]; saveYTCache(); }
+  if(upgradeToFullIfCurrent(ck,true)) return;
   if(state.yt){
     const alts=ytAlt[ck];
     if(alts&&alts.length){ const nx=alts.shift(); ytCache[ck]=nx; saveYTCache(); ytPlayId(nx,ck,playToken); return; }
@@ -472,6 +487,7 @@ function kickYT(key,g){
   ensureYT();
   ytResolveList(g.t.t,g.t.a,key).then(ids=>{
     if(!ids||!ids.length || tok!==playToken || !state.current || state.current.key!==key) return;
+    if(mediaCache[key]&&mediaCache[key].full&&state.srcKind==='fullfile'&&state.real) return;
     ytAlt[key]=ids.slice(1);
     ytPlayId(ids[0],key,tok);
   }).catch(()=>{});
@@ -1863,12 +1879,15 @@ async function runSourceHealth(){
     const name=pair[0], url=pair[1], t0=Date.now();
     let ok=false;
     try{
-      const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
-      const to=ctrl?setTimeout(()=>{ try{ctrl.abort();}catch(e){} },5000):null;
-      const r=await fetch(url,ctrl?{signal:ctrl.signal}:undefined);
-      ok=!!(r&&r.ok);
-      if(to)clearTimeout(to);
-      try{ if(r&&r.body&&r.body.cancel) r.body.cancel(); }catch(e){}
+      if(url.indexOf('musicdel.ir')>-1||url.indexOf('vmusic.ir')>-1||url.indexOf('behmelody.in')>-1){ await srcFetchJSON(url,5000); ok=true; }
+      else{
+        const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+        const to=ctrl?setTimeout(()=>{ try{ctrl.abort();}catch(e){} },5000):null;
+        const r=await fetch(url,ctrl?{signal:ctrl.signal}:undefined);
+        ok=!!(r&&r.ok);
+        if(to)clearTimeout(to);
+        try{ if(r&&r.body&&r.body.cancel) r.body.cancel(); }catch(e){}
+      }
     }catch(e){ ok=false; }
     rows.push('<div class="src-row"><span>'+(ok?'✅':'⛔')+' '+esc(name)+'</span><span class="muted">'+(Date.now()-t0)+'ms</span></div>');
   }
@@ -1877,7 +1896,7 @@ async function runSourceHealth(){
 async function tryAudiusPlay(key,g){
   try{
     const m=mediaCache[key];
-    if(m&&m.full&&m.preview){ if(state.current&&state.current.key===key&&!state.yt) loadReal(key,true); return; }
+    if(m&&m.full&&m.preview){ upgradeToFullIfCurrent(key); return; }
     if(!g) return;
     const term=(g.t.a+' '+g.t.t).replace(/\s*(ft\.|feat\.|featuring).*$/i,'');
     const want=normKeyStr(g.t.t+' '+g.t.a);
@@ -1892,7 +1911,7 @@ async function tryAudiusPlay(key,g){
     if(!mm.art&&best.artwork&&best.artwork['150x150']) mm.art=best.artwork['150x150'];
     mediaCache[key]=mm; persistMedia(); applyArt(key);
     if(state.view==='chart')renderChart(); else if(state.view==='home')renderLiveHome();
-    if(state.current&&state.current.key===key&&!state.yt&&state.playing) loadReal(key,true);
+    upgradeToFullIfCurrent(key);
   }catch(e){}
 }
 // ---------- MusicDel full-MP3 hunter + import (musicdel.ir WordPress REST) ----------
@@ -1925,9 +1944,32 @@ async function musicDelLatest(limit){
   (Array.isArray(j)?j:[]).forEach(pp=>{ const it=mdItemFromPost(pp); if(it) out.push(it); });
   return out;
 }
+let jsonpSeq=0;
+function srcFetchJSONP(url,timeoutMs){
+  return new Promise((resolve,reject)=>{
+    const cb='__mlJsonp'+(++jsonpSeq);
+    let done=false;
+    const cleanup=()=>{ try{ delete window[cb]; }catch(e){} try{ const sc=document.getElementById(cb); if(sc&&sc.parentNode) sc.parentNode.removeChild(sc); }catch(e){} };
+    const to=setTimeout(()=>{ if(!done){ done=true; cleanup(); reject(new Error('jsonp-timeout')); } },timeoutMs||8000);
+    window[cb]=function(data){ if(done) return; done=true; clearTimeout(to); cleanup(); resolve(data); };
+    try{
+      const sc=document.createElement('script');
+      sc.id=cb; sc.src=url+(url.indexOf('?')>-1?'&':'?')+'_jsonp='+cb;
+      sc.onerror=function(){ if(!done){ done=true; clearTimeout(to); cleanup(); reject(new Error('jsonp-error')); } };
+      (document.head||document.documentElement).appendChild(sc);
+    }catch(e){ clearTimeout(to); reject(e); }
+  });
+}
 async function srcFetchJSON(url,timeoutMs){
-  try{ return await fetchJSON(url,timeoutMs||8000); }
-  catch(e){ return await fetchJSON('/api/src-proxy?u='+encodeURIComponent(url),timeoutMs||8000); }
+  const to=timeoutMs||8000;
+  try{ return await fetchJSON(url,to); }catch(e1){
+    if(url.indexOf('/wp-json/')>-1){
+      try{ return await srcFetchJSONP(url,to); }catch(e2){}
+    }
+    try{ return await fetchJSON('/api/src-proxy?u='+encodeURIComponent(url),to); }catch(e3){
+      return await fetchJSON('https://api.allorigins.win/raw?url='+encodeURIComponent(url),to);
+    }
+  }
 }
 function vmItemFromTrack(tr){
   if(!tr) return null;
@@ -1993,7 +2035,7 @@ function mdRegister(item){
 async function trySiteHunter(key,g,searchFn,label){
   try{
     const m=mediaCache[key];
-    if(m&&m.full&&m.preview){ if(state.current&&state.current.key===key&&!state.yt&&state.playing) loadReal(key,true); return; }
+    if(m&&m.full&&m.preview){ upgradeToFullIfCurrent(key); return; }
     if(!g) return;
     const wantT=normKeyStr(g.t.t), wantA=normKeyStr(g.t.a);
     const queries=[(g.t.a+' '+g.t.t).trim(), g.t.t];
@@ -2016,7 +2058,7 @@ async function trySiteHunter(key,g,searchFn,label){
     if(!mm.art&&best.cover) mm.art=best.cover;
     mediaCache[key]=mm; persistMedia(); applyArt(key);
     if(state.view==='chart')renderChart(); else if(state.view==='home')renderLiveHome();
-    if(state.current&&state.current.key===key&&!state.yt&&state.playing) loadReal(key,true);
+    upgradeToFullIfCurrent(key);
   }catch(e){}
 }
 function tryMusicDelPlay(key,g){ return trySiteHunter(key,g,function(q){ return musicDelSearch(q,8); },'MUSICDEL'); }
@@ -3989,7 +4031,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='50';
+const SHELL_VER='51';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{
