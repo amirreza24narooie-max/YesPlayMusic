@@ -6,7 +6,7 @@
  * Env vars:
  *   PORT                 listen port (default 8000)
  *   JWT_SECRET           token signing secret (REQUIRED in production)
- *   ADMIN_PASSWORD       admin password (default: MusicLand@Admin — CHANGE IT)
+ *   ADMIN_PASSWORD       admin password (default: Amirreza24n — CHANGE IT)
  *   KAVENEGAR_API_KEY    enables real SMS via Kavenegar verify lookup
  *   ALLOW_DEV_OTP=1      include the OTP code in API responses (local dev only!)
  *   DB_PATH              path to JSON db file (default ./db.json)
@@ -35,7 +35,7 @@ function fnv1a(str, seed) {
 function adminHash(s) { return fnv1a('ml-admin:' + s, 2166136261) + fnv1a('ml-admin:' + s, 4242424242); }
 function adminPassHash(p) { return fnv1a('ml-adminpass:' + p, 2166136261) + fnv1a('ml-adminpass:' + p, 4242424242); }
 const ADMIN_HASHES = ['6ec1007bff336260', '835ee21f7a1d3810'];
-const ADMIN_PASS_DEFAULT = '865d9d54e7727517'; // hash of the default admin password
+const ADMIN_PASS_DEFAULT = '55a321b25ccaa02d'; // hash of the default admin password
 function isAdminContact(contact) { return ADMIN_HASHES.includes(adminHash(contact)); }
 function adminPassOk(pw) {
   if (process.env.ADMIN_PASSWORD) return pw === process.env.ADMIN_PASSWORD;

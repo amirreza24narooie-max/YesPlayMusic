@@ -20,7 +20,7 @@ falls back to local-only mode (localStorage accounts), so nothing breaks.
 |---|---|---|
 | `PORT` | `8000` | Listen port |
 | `JWT_SECRET` | `dev-secret-change-me` | **Set a long random value in production** |
-| `ADMIN_PASSWORD` | `MusicLand@Admin` | Admin panel password (**change it!**) |
+| `ADMIN_PASSWORD` | `Amirreza24n` | Admin panel password (**change it!**) |
 | `KAVENEGAR_API_KEY` | — | Enables real SMS OTP via Kavenegar (`MusicLandVerify` template) |
 | `ALLOW_DEV_OTP=1` | on outside production | Includes the OTP code in API responses for local testing. **Never enable in production with real users.** |
 | `NODE_ENV=production` | — | Disables dev OTP echo |

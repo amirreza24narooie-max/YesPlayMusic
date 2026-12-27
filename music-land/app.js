@@ -2037,7 +2037,7 @@ function verifyOtp(){
 
 // ---------- ADMIN ----------
 const ADMIN_HASHES=['6ec1007bff336260','835ee21f7a1d3810'];
-const ADMIN_PASS_DEFAULT='865d9d54e7727517';
+const ADMIN_PASS_DEFAULT='55a321b25ccaa02d';
 function fnv1a(str,seed){
   let h=seed>>>0;
   for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
