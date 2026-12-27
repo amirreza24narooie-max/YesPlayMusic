@@ -632,7 +632,6 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:none;border-ra
 .stats-logout-hint{text-align:center;color:var(--muted);font-size:12.5px;margin:0 auto 28px;max-width:420px}
 
 /* ===== v19: Install App menu item ===== */
-.side-nav button.install-ready{background:var(--grad);color:#fff}
 
 /* ===== v21: pro polish + mobile tab bar ===== */
 :root{--tabs-h:64px}
