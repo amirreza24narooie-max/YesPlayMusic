@@ -494,3 +494,18 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:none;border-ra
 .venue-genres{display:flex;gap:5px;flex-shrink:0}
 .venue-count{color:var(--muted);font-size:13.5px;font-weight:700;margin:20px 0 10px}
 @media(max-width:900px){.venue-genres{display:none}.filter-label{min-width:100%}}
+
+/* ===== ADMIN ===== */
+.admin-badge{background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:99px;letter-spacing:.5px;font-family:inherit}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.admin-stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.admin-stat .vi{color:var(--pink)}
+.admin-stat b{font-size:20px;line-height:1.2;word-break:break-word}
+.admin-stat>span:last-child{color:var(--muted);font-size:12px}
+.admin-id{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.admin-id-row{display:flex;gap:12px;align-items:center}
+.admin-id-row b{display:block}
+.admin-id-row span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.admin-contact{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.admin-contact span{display:inline-flex;gap:6px;align-items:center;direction:ltr}
+.admin-actions{display:flex;gap:10px;flex-wrap:wrap}

@@ -6,7 +6,7 @@
 <title>MusicLand — Discover the World's Music</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -75,6 +75,10 @@
     <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M12 3l9 5H3z"/><line x1="5.5" y1="9.5" x2="5.5" y2="21"/><line x1="10" y1="9.5" x2="10" y2="21"/><line x1="14" y1="9.5" x2="14" y2="21"/><line x1="18.5" y1="9.5" x2="18.5" y2="21"/></symbol>
     <symbol id="i-arch" viewBox="0 0 24 24"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M9.5 21v-8a2.5 2.5 0 0 1 5 0v8"/><line x1="2.5" y1="21" x2="21.5" y2="21"/></symbol>
     <symbol id="i-gradcap" viewBox="0 0 24 24"><path d="M12 4L2 9l10 5 10-5z"/><path d="M6 11.3V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.7"/><path d="M22 9v5.5"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18.5h18"/><path d="M4.5 17.5L3.5 8l5.5 3.5L12 6l3 5.5L20.5 8l-1 9.5z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
   </defs>
 </svg>
 
@@ -97,6 +101,7 @@
       <button data-view="venues"><svg class="ic"><use href="#i-coffee"/></svg><span data-i18n="venues_nav">Venues</span></button>
       <button data-view="fusion"><svg class="ic"><use href="#i-flask"/></svg><span data-i18n="nav_fusion">Fusion Lab</span></button>
       <button data-view="library"><svg class="ic"><use href="#i-library"/></svg><span data-i18n="nav_library">Your Library</span><span class="badge" id="lib-badge" style="display:none">0</span></button>
+      <button id="admin-btn" onclick="openAdmin()"><svg class="ic"><use href="#i-crown"/></svg><span data-i18n="admin_nav">Admin</span><span class="badge admin-badge" id="admin-badge" style="display:none">ADMIN</span></button>
     </nav>
 
     <div class="side-section">
@@ -283,6 +288,8 @@
       <section class="view" id="view-venue"><div id="venue-detail"></div></section>
 
       <!-- LIVE CHARTS -->
+      <section class="view" id="view-admin"><div id="admin-home"></div></section>
+
       <section class="view" id="view-chart">
         <div class="page-head"><div class="eyebrow" data-i18n="live_eyebrow">Charts — Updated Live</div><h1 id="chart-title">Top Songs Today</h1><p id="chart-sub"></p></div>
         <div class="row-between">
@@ -408,9 +415,21 @@
   </div>
 </div>
 
+<div class="modal-back" id="admin-modal">
+  <div class="modal">
+    <h3 data-i18n="admin_login_title">Admin Login</h3>
+    <p data-i18n="admin_login_sub" style="color:var(--muted);font-size:13px;margin:6px 0 4px">Enter the admin phone number or email to unlock the control panel.</p>
+    <div class="pl-form">
+      <input id="admin-input" data-i18n-ph="admin_ph" placeholder="Phone or email" onkeydown="if(event.key==='Enter')adminLogin()">
+      <button class="btn btn-primary" onclick="adminLogin()" data-i18n="admin_login_btn">Login</button>
+    </div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="closeModal('admin-modal')" data-i18n="close">Close</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
