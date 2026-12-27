@@ -208,7 +208,7 @@ function showView(v,push=true){
   if(v==='quiz') renderQuiz();
   if(v==='stats') renderStats();
 }
-$$('button[data-view]').forEach(b=> b.addEventListener('click', ()=> showView(b.dataset.view)));
+document.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.target.closest('button[data-view]'):null; if(b) showView(b.dataset.view); });
 function goBack(){ if(histIdx>0){ histIdx--; showView(histStack[histIdx],false); } else showView('home',false); }
 function goFwd(){ if(histIdx<histStack.length-1){ histIdx++; showView(histStack[histIdx],false); } }
 function toggleSidebar(open){
@@ -302,11 +302,14 @@ function moodTracks(id,n){
 function renderHome(){
   const gr=$('#home-greeting'); if(gr) gr.textContent=greeting();
   const gs=$('#home-greet-sub'); if(gs) gs.textContent=t('greet_sub');
-  $('#home-moods').innerHTML=MOODS.map(m=>{
-    const top=moodTracks(m.id,1)[0];
+  const usedMoodKeys=new Set();
+  $('#home-moods').innerHTML=MOODS.map((m,mi)=>{
+    const pool=moodTracks(m.id,8);
+    const top=pool.find(x=>!usedMoodKeys.has(keyOf(x.country.id,x.t)))||pool[0];
     const key=top?keyOf(top.country.id,top.t):'';
+    if(key) usedMoodKeys.add(key);
     const name=state.lang==='fa'?m.fa:m.en, sub=state.lang==='fa'?m.subFa:m.subEn;
-    return `<button class="quick-tile" onclick="openMood('${m.id}')">
+    return `<button class="quick-tile" style="--mood-h:${(mi*47)%360}" onclick="openMood('${m.id}')">
       ${top?artHTML(key,{t:top,country:top.country,t:top}):''}
       <b>${name}</b>
       <span class="qt-play" onclick="event.stopPropagation();playMoodTop('${m.id}')">${icon('play','sm')}</span>
@@ -1134,7 +1137,7 @@ function dzTrack(it,rank,gid){
   return {key:key,tr:tr,rank:rank};
 }
 async function fetchDeezerChart(index,limit,offset){
-  const j=await fetchJSON('https://api.deezer.com/chart/'+index+'/tracks?limit='+limit+'&index='+(offset||0));
+  const j=await fetchJSON('https://api.deezer.com/chart/'+index+'/tracks?limit='+limit+'&index='+(offset||0),5000);
   return ((j&&j.data)||[]).map((it,i)=>dzTrack(it,(offset||0)+i+1,index));
 }
 function itTrack(e,i){
@@ -1155,7 +1158,7 @@ function itTrack(e,i){
   return {key:key,tr:tr,rank:i+1};
 }
 async function fetchItunesTop(code,limit){
-  const j=await fetchJSON('https://itunes.apple.com/'+code+'/rss/topsongs/limit='+limit+'/json');
+  const j=await fetchJSON('https://itunes.apple.com/'+code+'/rss/topsongs/limit='+limit+'/json',8000);
   const entries=(j&&j.feed&&j.feed.entry)||[];
   return entries.map((e,i)=>itTrack(e,i));
 }
@@ -1206,6 +1209,7 @@ async function buildLivePeriods(){
   if(weekParts.length){ liveData.week={items:blendCharts(weekParts,50),updatedAt:Date.now(),label:'Apple Music + Deezer'}; built=true; }
   if(res.dzGenres&&res.dzGenres.length){ liveData.month={items:blendCharts([{tracks:res.dzGenres,weight:1}],50),updatedAt:Date.now(),label:'Deezer Genres'}; built=true; }
   else if(liveData.week){ liveData.month={items:liveData.week.items,updatedAt:Date.now(),label:liveData.week.label}; built=true; }
+  if(!liveData.day&&liveData.week){ liveData.day={items:liveData.week.items,updatedAt:liveData.week.updatedAt,label:'Apple Music'}; built=true; }
   computeTrends();
   persistLive();
   return built;
@@ -2552,7 +2556,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='24';
+const SHELL_VER='25';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{

@@ -281,14 +281,15 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon'
 };
-const SHELL_PATH = '/v24'; // bump per release: stale clients cached at '/' escape to a fresh path
+const SHELL_PATH = '/v25'; // bump per release: stale clients cached at '/' escape to a fresh path
 function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname);
   if (rel === '/' || rel === '' || rel === '/index.html') {
     res.writeHead(302, { 'Location': SHELL_PATH + '/', 'Cache-Control': 'no-store' });
     return res.end();
   }
-  if (rel === SHELL_PATH || rel.startsWith(SHELL_PATH + '/')) rel = rel.slice(SHELL_PATH.length) || '/';
+  const vm = rel.match(/^\/v\d+(\/.*)?$/);
+  if (vm) rel = vm[1] || '/';
   if (rel === '/' || rel === '') rel = '/index.html';
   const filePath = path.normalize(path.join(ROOT, rel));
   if (!filePath.startsWith(ROOT)) { res.writeHead(403); return res.end('Forbidden'); }
