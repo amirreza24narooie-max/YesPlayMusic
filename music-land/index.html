@@ -6,7 +6,7 @@
 <title>MusicLand — Discover the World's Music</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -46,6 +46,20 @@
     <symbol id="i-trend" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/></symbol>
+    <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0l-4.38 1.46A1 1 0 0 0 3 4.45V6a1 1 0 0 0 1 1h2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7h2a1 1 0 0 0 1-1V4.45a1 1 0 0 0-.62-.99z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+    <symbol id="i-ferris" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M12 4v10M7.2 6.2l9.6 5.6M16.8 6.2l-9.6 5.6"/><path d="M12 14 7 22M12 14l5 8"/><path d="M3 22h18"/></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="12.5" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 21v-4h6v4"/><path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01" stroke-width="3"/></symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.12 14.12 20 20"/><path d="M8.12 8.12 12 12"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01" stroke-width="3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
   </defs>
 </svg>
 
@@ -65,6 +79,7 @@
       <button data-view="countries"><svg class="ic"><use href="#i-globe"/></svg><span data-i18n="nav_countries">Countries</span></button>
       <button data-view="world"><svg class="ic"><use href="#i-trophy"/></svg><span data-i18n="nav_world">Top Worldwide</span></button>
       <button data-view="chart"><svg class="ic"><use href="#i-trend"/></svg><span data-i18n="live_nav">Live Charts</span><span class="live-dot"></span></button>
+      <button data-view="venues"><svg class="ic"><use href="#i-coffee"/></svg><span data-i18n="venues_nav">Venues</span></button>
       <button data-view="fusion"><svg class="ic"><use href="#i-flask"/></svg><span data-i18n="nav_fusion">Fusion Lab</span></button>
       <button data-view="library"><svg class="ic"><use href="#i-library"/></svg><span data-i18n="nav_library">Your Library</span><span class="badge" id="lib-badge" style="display:none">0</span></button>
     </nav>
@@ -155,6 +170,14 @@
 
         <div class="section">
           <div class="section-head">
+            <div><h2 data-i18n="venue_home_title">Perfect for Your Venue</h2></div>
+            <button class="see-all" onclick="showView('venues')"><span data-i18n="see_all">See all</span><svg class="ic sm flip"><use href="#i-chev-r"/></svg></button>
+          </div>
+          <div class="rail" id="home-venues"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
             <div><h2 data-i18n="jump_countries">Jump Into a Country</h2></div>
             <button class="see-all" onclick="showView('countries')"><span data-i18n="see_all">See all</span><svg class="ic sm flip"><use href="#i-chev-r"/></svg></button>
           </div>
@@ -239,6 +262,10 @@
           <div class="track-list" id="world-tracks"></div>
         </div>
       </section>
+
+      <!-- VENUES -->
+      <section class="view" id="view-venues"><div id="venues-home"></div></section>
+      <section class="view" id="view-venue"><div id="venue-detail"></div></section>
 
       <!-- LIVE CHARTS -->
       <section class="view" id="view-chart">
@@ -368,7 +395,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="data.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

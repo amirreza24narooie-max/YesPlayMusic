@@ -11,8 +11,8 @@ function load(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==
 
 // ---------- i18n ----------
 const I18N = {
-en:{brand:'MusicLand',nav_home:'Home',nav_browse:'Browse',nav_countries:'Countries',nav_world:'Top Worldwide',nav_fusion:'Fusion Lab',nav_library:'Your Library',side_regions:'By Region',side_quick:'Quick Discover',side_playlists:'Your Playlists',no_playlists:'No playlists yet',new_playlist:'New Playlist',traveler:'Music Traveler',search_ph:'Search songs, artists, countries…',quick_roulette:'Random Country',quick_shuffle:'Shuffle Play',greet_morning:'Good morning',greet_afternoon:'Good afternoon',greet_evening:'Good evening',greet_night:'Burning the midnight oil',greet_sub:'Ready to circle the globe in sound?',made_for_you:'Made For You',reco_global:'The highest-rated tracks on Earth right now',reco_personal:'Because you explored these countries',jump_countries:'Jump Into a Country',top_artists_world:'Top Artists Worldwide',see_all:'See all',footer:'MusicLand — One world, every sound. Scores blend Spotify, Apple Music, SoundCloud & Bandcamp.',browse_eyebrow:'Browse',browse_title:'Find your sound',browse_sub:'Explore music by mood, genre, region, decade or platform.',cat_mood:'By Mood',cat_genre:'By Genre',cat_region:'By Region',cat_decade:'By Decade',cat_platform:'By Platform',back:'Back',play_all:'Play all',countries_eyebrow:'Explore the world',countries_title:'30 Countries. 30 Sounds.',countries_sub:'Pick a country to discover its greatest music.',search_country_ph:'Search country or genre…',reg_all:'All',reg_asia:'Asia',reg_europe:'Europe',reg_americas:'Americas',reg_africa:'Africa',reg_oceania:'Oceania',world_eyebrow:'Charts',world_title:'Top Worldwide',world_sub:'The highest-rated artists and songs across Spotify, Apple Music, SoundCloud and Bandcamp.',leaderboard:'Artist Leaderboard',chart_global:'Top 50 — Global',chart_sub:'Sort by your favourite platform',plat_all:'MusicLand Score',fusion_title:'Fusion Lab',fusion_sub:'Pick two countries and invent a sound that never existed before.',country_a:'Country A',country_b:'Country B',lib_eyebrow:'Your collection',lib_title:'Your Library',pp_level:'Level',pp_countries:'Countries',pp_liked:'Liked',tab_liked:'Liked Songs',tab_playlists:'Playlists',tab_recent:'Recently Played',tab_following:'Following',now_playing:'Now Playing',np_empty:'Pick a song and it will appear here.',p_default_title:'Nothing playing',p_default_sub:'Pick a song to start listening',close:'Close',roulette_title:'Random Country',roulette_sub:'Let fate choose your next destination.',roulette_go:'Travel there',create:'Create',pl_name_ph:'New playlist name…',tab_tracks:'Top Tracks',tab_artists:'Artists',tab_dna:'Sound DNA',tab_time:'Time Machine',tab_concerts:'Concerts',play:'Play',shuffle:'Shuffle',follow:'Follow',following:'Following',songs:'songs',artists:'artists',countries_w:'countries',monthly:'monthly listeners',ml_score:'MusicLand Score',capital:'Capital',vibe:'Vibe',up_next:'Up Next',about:'About',dna_title:'Sound DNA',time_title:'Time Machine',time_sub:'Drag through the decades and watch this country\'s sound evolve.',era1:'golden traditional era',era2:'golden pop era',era3:'digital era',era4:'streaming era',in_decade:'In the {d}s, {c} was in its {era}. Closest tracks:',concerts_note:'MusicLand Concert Radar finds shows near you and alerts you before tickets sell out.',reminder_set:'🎟️ Concert reminder set!',liked_songs:'Liked Songs',your_playlists:'Your Playlists',no_favs:'No liked songs yet. Tap the heart on any track.',no_history:'Nothing played yet. Your recent tracks will show up here.',no_following:'You are not following any country yet. Tap Follow on a country page.',no_playlists_lib:'No playlists yet. Create one, or press + on any track.',songs_count:'{n} songs',shuffle_on:'🔀 Shuffle on',shuffle_off:'Shuffle off',repeat_off:'Repeat off',repeat_all:'Repeat all',repeat_one:'Repeat one',toast_fav_add:'❤️ Added to Liked Songs +15 XP',toast_fav_rm:'Removed from Liked Songs',toast_stamp:'🎫 Country stamped in your passport! +50 XP',toast_playing:'▶ Now playing: {t} — {a}',toast_pick:'Pick a song first 🎵',toast_pl_created:'✅ Playlist “{n}” created',toast_pl_added:'✅ Added to “{n}”',toast_pl_exists:'Already in this playlist ℹ️',toast_pl_deleted:'🗑️ Playlist deleted',toast_fusion_saved:'💾 Fusion playlist saved!',toast_roulette:'🎡 Fate chose {c}!',fusion_result:'Fusion Lab Result',fusion_mix:'“{a}” meets “{b}” — a sound that never existed. You just invented it.',fusion_playlist:'Fusion Playlist',save_playlist:'💾 Save as Playlist',pl_header_add:'Add to playlist',pl_make_first:'You have no playlists yet — create one below:',remove_song:'Remove',delete_q:'Delete playlist “{n}”?',new_pl_title:'New Playlist',add_pl_title:'Add to Playlist',shuffle_play:'Shuffle Play',tracks_word:'tracks',search_none:'No results found 😕',level_xp:'Level {l} • {x} XP',story_stats:'Streams: {p} • MusicLand Score: {s}',phrase_title:'Musical phrase of ',phrase_sub:'Learn this phrase — it\'s how locals talk about music!',typed_mood:'songs',decade_word:'the {d}s',genre_country_n:'{n} countries',genre_best:'Top: {t}',mood_top:'Top {a} • {n} songs',followers_word:'following',globe_pick_sub:'30 countries are waiting for you',live_nav:'Live Charts',live_eyebrow:'Charts — Updated Live',live_sub:'Real charts blended live from Deezer and Apple Music. Refreshed automatically as the platforms update.',tab_day:'Today',tab_week:'This Week',tab_month:'This Month',chart_top_day:'Top Songs Today',chart_top_week:'Top Songs This Week',chart_top_month:'Top Songs This Month',live_updated_now:'● Live • updated just now',live_updated_min:'● Live • updated {n}m ago',live_updated_hr:'● Live • updated {n}h ago',live_refresh:'Refresh',live_loading:'Fetching live charts…',live_fail:'Live charts are unreachable right now — showing your last saved charts.',live_toast_ok:'📈 Charts updated — fresh from the platforms',live_country_na:'The live chart is not available for this country yet.',live_country_title:'Live Top Songs',live_retry:'Try again',tab_live:'Live Chart'},
-fa:{brand:'موزیک‌لند',nav_home:'خانه',nav_browse:'مرور',nav_countries:'کشورها',nav_world:'بهترین‌های جهان',nav_fusion:'آزمایشگاه فیوژن',nav_library:'کتابخانه من',side_regions:'بر اساس منطقه',side_quick:'کشف سریع',side_playlists:'پلی‌لیست‌های من',no_playlists:'هنوز پلی‌لیستی نداری',new_playlist:'پلی‌لیست جدید',traveler:'مسافر موسیقی',search_ph:'جستجو: آهنگ، هنرمند، کشور…',quick_roulette:'کشور شانسی',quick_shuffle:'پخش شانسی',greet_morning:'صبح بخیر',greet_afternoon:'ظهر بخیر',greet_evening:'عصر بخیر',greet_night:'نصف‌شب، وقت موسیقیه',greet_sub:'آماده‌ای دور دنیا رو با صدا سفر کنی؟',made_for_you:'پیشنهاد برای تو',reco_global:'بالاترین امتیازهای آهنگ‌های جهان همین حالا',reco_personal:'چون این کشورها رو کاوش کردی',jump_countries:'وارد یه کشور شو',top_artists_world:'برترین هنرمندان جهان',see_all:'مشاهده همه',footer:'موزیک‌لند — یه جهان، همه صداها. امتیازها ترکیبی از Spotify، Apple Music، SoundCloud و Bandcamp.',browse_eyebrow:'مرور',browse_title:'صدای موردعلاقه‌ت رو پیدا کن',browse_sub:'موسیقی رو بر اساس حال‌وهوا، ژانر، منطقه، دهه یا پلتفرم کشف کن.',cat_mood:'بر اساس حال‌وهوا',cat_genre:'بر اساس ژانر',cat_region:'بر اساس منطقه',cat_decade:'بر اساس دهه',cat_platform:'بر اساس پلتفرم',back:'بازگشت',play_all:'پخش همه',countries_eyebrow:'کاوش جهان',countries_title:'۳۰ کشور. ۳۰ صدا.',countries_sub:'یه کشور انتخاب کن تا بهترین‌های موسیقی‌ش رو کشف کنی.',search_country_ph:'جستجوی کشور یا ژانر…',reg_all:'همه',reg_asia:'آسیا',reg_europe:'اروپا',reg_americas:'آمریکا',reg_africa:'آفریقا',reg_oceania:'اقیانوسیه',world_eyebrow:'چارت‌ها',world_title:'بهترین‌های جهان',world_sub:'بالاترین امتیازهای هنرمندان و آهنگ‌ها در Spotify، Apple Music، SoundCloud و Bandcamp.',leaderboard:'لیدربورد هنرمندان',chart_global:'۵۰ برتر — جهانی',chart_sub:'بر اساس پلتفرم موردعلاقه‌ت مرتب کن',plat_all:'امتیاز موزیک‌لند',fusion_title:'آزمایشگاه فیوژن',fusion_sub:'دو کشور انتخاب کن و صدایی بساز که قبلاً وجود نداشته!',country_a:'کشور اول',country_b:'کشور دوم',lib_eyebrow:'مجموعه تو',lib_title:'کتابخانه من',pp_level:'سطح',pp_countries:'کشور',pp_liked:'پسندیده',tab_liked:'آهنگ‌های پسندیده',tab_playlists:'پلی‌لیست‌ها',tab_recent:'اخیراً پخش‌شده',tab_following:'دنبال‌شده‌ها',now_playing:'در حال پخش',np_empty:'یه آهنگ انتخاب کن تا اینجا نمایش داده بشه.',p_default_title:'آهنگی در حال پخش نیست',p_default_sub:'یه آهنگ انتخاب کن تا شروع کنی',close:'بستن',roulette_title:'کشور شانسی',roulette_sub:'بذار شانس مقصد بعدیت رو انتخاب کنه.',roulette_go:'سفر به این کشور',create:'ساختن',pl_name_ph:'نام پلی‌لیست جدید…',tab_tracks:'آهنگ‌های برتر',tab_artists:'هنرمندان',tab_dna:'DNA صدا',tab_time:'ماشین زمان',tab_concerts:'کنسرت‌ها',play:'پخش',shuffle:'شانسی',follow:'دنبال کردن',following:'دنبال‌شده',songs:'آهنگ',artists:'هنرمند',countries_w:'کشور',monthly:'شنونده ماهانه',ml_score:'امتیاز موزیک‌لند',capital:'پایتخت',vibe:'وایب',up_next:'آهنگ‌های بعدی',about:'درباره',dna_title:'DNA صدا',time_title:'ماشین زمان',time_sub:'از دهه‌ها عبور کن و تکامل صدای این کشور رو ببین.',era1:'دوران طلایی سنتی',era2:'دوران طلایی پاپ',era3:'دوران دیجیتال',era4:'دوران استریم',in_decade:'در دهه {d}، {c} در اوج {era} بود. نزدیک‌ترین آهنگ‌ها:',concerts_note:'رادار کنسرت موزیک‌لند کنسرت‌های نزدیک تو رو پیدا می‌کنه و قبل از تموم‌شدن بلیت‌ها خبرت می‌کنه.',reminder_set:'🎟️ یادآوری کنسرت تنظیم شد!',liked_songs:'آهنگ‌های پسندیده',your_playlists:'پلی‌لیست‌های تو',no_favs:'هنوز آهنگی رو پسند نکردی. روی قلب هر آهنگ بزن.',no_history:'هنوز چیزی پخش نکردی. آهنگ‌های اخیرت اینجا میان.',no_following:'هنوز کشوری رو دنبال نکردی. تو صفحه هر کشور دکمه دنبال‌کردن هست.',no_playlists_lib:'هنوز پلی‌لیستی نداری. یکی بساز یا روی علامت + کنار هر آهنگ بزن.',songs_count:'{n} آهنگ',shuffle_on:'🔀 شافل روشن شد',shuffle_off:'شافل خاموش شد',repeat_off:'تکرار خاموش',repeat_all:'تکرار همه',repeat_one:'تکرار این آهنگ',toast_fav_add:'❤️ به آهنگ‌های پسندیده اضافه شد +۱۵ XP',toast_fav_rm:'از آهنگ‌های پسندیده حذف شد',toast_stamp:'🎫 مهر کشور تو پاسپورتت زده شد! +۵۰ XP',toast_playing:'▶ در حال پخش: {t} — {a}',toast_pick:'اول یه آهنگ انتخاب کن 🎵',toast_pl_created:'✅ پلی‌لیست «{n}» ساخته شد',toast_pl_added:'✅ به «{n}» اضافه شد',toast_pl_exists:'قبلاً تو این پلی‌لیست هست ℹ️',toast_pl_deleted:'🗑️ پلی‌لیست حذف شد',toast_fusion_saved:'💾 پلی‌لیست فیوژن ذخیره شد!',toast_roulette:'🎡 شانس، {c} رو انتخاب کرد!',fusion_result:'نتیجه آزمایشگاه فیوژن',fusion_mix:'ترکیب «{a}» با «{b}» — صدایی که قبلاً وجود نداشت. تو اختراعش کردی!',fusion_playlist:'پلی‌لیست فیوژن',save_playlist:'💾 ذخیره به‌عنوان پلی‌لیست',pl_header_add:'افزودن به پلی‌لیست',pl_make_first:'هنوز پلی‌لیستی نداری — پایین یکی بساز:',remove_song:'حذف آهنگ',delete_q:'پلی‌لیست «{n}» حذف شود؟',new_pl_title:'پلی‌لیست جدید',add_pl_title:'افزودن به پلی‌لیست',shuffle_play:'پخش شانسی',tracks_word:'آهنگ',search_none:'چیزی پیدا نشد 😕',level_xp:'سطح {l} • {x} XP',story_stats:'پخش: {p} بار • امتیاز موزیک‌لند: {s}',phrase_title:'عبارت موسیقی ',phrase_sub:'این عبارت رو یاد بگیر — اینجوری اهل اون کشور از موسیقی حرف می‌زنن!',typed_mood:'آهنگ',decade_word:'دهه {d}',genre_country_n:'{n} کشور',genre_best:'برترین: {t}',mood_top:'برترین {a} • {n} آهنگ',followers_word:'دنبال‌کننده',globe_pick_sub:'۳۰ کشور منتظرتن',live_nav:'چارت زنده',live_eyebrow:'چارت‌ها — به‌روز زنده',live_sub:'چارت‌های واقعی ترکیب‌شده از Deezer و Apple Music — با تغییر پلتفرم‌ها خودکار به‌روز می‌شن.',tab_day:'امروز',tab_week:'این هفته',tab_month:'این ماه',chart_top_day:'آهنگ‌های برتر امروز',chart_top_week:'آهنگ‌های برتر این هفته',chart_top_month:'آهنگ‌های برتر این ماه',live_updated_now:'● زنده • همین الان به‌روز شد',live_updated_min:'● زنده • {n} دقیقه پیش به‌روز شد',live_updated_hr:'● زنده • {n} ساعت پیش به‌روز شد',live_refresh:'به‌روزرسانی',live_loading:'در حال دریافت چارت زنده…',live_fail:'چارت زنده الان در دسترس نیست — آخرین نسخه ذخیره‌شده نمایش داده می‌شه.',live_toast_ok:'📈 چارت‌ها به‌روز شدن — تازه از پلتفرم‌ها',live_country_na:'چارت زنده برای این کشور هنوز در دسترس نیست.',live_country_title:'آهنگ‌های برتر زنده',live_retry:'تلاش دوباره',tab_live:'چارت زنده'}
+en:{brand:'MusicLand',nav_home:'Home',nav_browse:'Browse',nav_countries:'Countries',nav_world:'Top Worldwide',nav_fusion:'Fusion Lab',nav_library:'Your Library',side_regions:'By Region',side_quick:'Quick Discover',side_playlists:'Your Playlists',no_playlists:'No playlists yet',new_playlist:'New Playlist',traveler:'Music Traveler',search_ph:'Search songs, artists, countries…',quick_roulette:'Random Country',quick_shuffle:'Shuffle Play',greet_morning:'Good morning',greet_afternoon:'Good afternoon',greet_evening:'Good evening',greet_night:'Burning the midnight oil',greet_sub:'Ready to circle the globe in sound?',made_for_you:'Made For You',reco_global:'The highest-rated tracks on Earth right now',reco_personal:'Because you explored these countries',jump_countries:'Jump Into a Country',top_artists_world:'Top Artists Worldwide',see_all:'See all',footer:'MusicLand — One world, every sound. Scores blend Spotify, Apple Music, SoundCloud & Bandcamp.',browse_eyebrow:'Browse',browse_title:'Find your sound',browse_sub:'Explore music by mood, genre, region, decade or platform.',cat_mood:'By Mood',cat_genre:'By Genre',cat_region:'By Region',cat_decade:'By Decade',cat_platform:'By Platform',back:'Back',play_all:'Play all',countries_eyebrow:'Explore the world',countries_title:'30 Countries. 30 Sounds.',countries_sub:'Pick a country to discover its greatest music.',search_country_ph:'Search country or genre…',reg_all:'All',reg_asia:'Asia',reg_europe:'Europe',reg_americas:'Americas',reg_africa:'Africa',reg_oceania:'Oceania',world_eyebrow:'Charts',world_title:'Top Worldwide',world_sub:'The highest-rated artists and songs across Spotify, Apple Music, SoundCloud and Bandcamp.',leaderboard:'Artist Leaderboard',chart_global:'Top 50 — Global',chart_sub:'Sort by your favourite platform',plat_all:'MusicLand Score',fusion_title:'Fusion Lab',fusion_sub:'Pick two countries and invent a sound that never existed before.',country_a:'Country A',country_b:'Country B',lib_eyebrow:'Your collection',lib_title:'Your Library',pp_level:'Level',pp_countries:'Countries',pp_liked:'Liked',tab_liked:'Liked Songs',tab_playlists:'Playlists',tab_recent:'Recently Played',tab_following:'Following',now_playing:'Now Playing',np_empty:'Pick a song and it will appear here.',p_default_title:'Nothing playing',p_default_sub:'Pick a song to start listening',close:'Close',roulette_title:'Random Country',roulette_sub:'Let fate choose your next destination.',roulette_go:'Travel there',create:'Create',pl_name_ph:'New playlist name…',tab_tracks:'Top Tracks',tab_artists:'Artists',tab_dna:'Sound DNA',tab_time:'Time Machine',tab_concerts:'Concerts',play:'Play',shuffle:'Shuffle',follow:'Follow',following:'Following',songs:'songs',artists:'artists',countries_w:'countries',monthly:'monthly listeners',ml_score:'MusicLand Score',capital:'Capital',vibe:'Vibe',up_next:'Up Next',about:'About',dna_title:'Sound DNA',time_title:'Time Machine',time_sub:'Drag through the decades and watch this country\'s sound evolve.',era1:'golden traditional era',era2:'golden pop era',era3:'digital era',era4:'streaming era',in_decade:'In the {d}s, {c} was in its {era}. Closest tracks:',concerts_note:'MusicLand Concert Radar finds shows near you and alerts you before tickets sell out.',reminder_set:'🎟️ Concert reminder set!',liked_songs:'Liked Songs',your_playlists:'Your Playlists',no_favs:'No liked songs yet. Tap the heart on any track.',no_history:'Nothing played yet. Your recent tracks will show up here.',no_following:'You are not following any country yet. Tap Follow on a country page.',no_playlists_lib:'No playlists yet. Create one, or press + on any track.',songs_count:'{n} songs',shuffle_on:'🔀 Shuffle on',shuffle_off:'Shuffle off',repeat_off:'Repeat off',repeat_all:'Repeat all',repeat_one:'Repeat one',toast_fav_add:'❤️ Added to Liked Songs +15 XP',toast_fav_rm:'Removed from Liked Songs',toast_stamp:'🎫 Country stamped in your passport! +50 XP',toast_playing:'▶ Now playing: {t} — {a}',toast_pick:'Pick a song first 🎵',toast_pl_created:'✅ Playlist “{n}” created',toast_pl_added:'✅ Added to “{n}”',toast_pl_exists:'Already in this playlist ℹ️',toast_pl_deleted:'🗑️ Playlist deleted',toast_fusion_saved:'💾 Fusion playlist saved!',toast_roulette:'🎡 Fate chose {c}!',fusion_result:'Fusion Lab Result',fusion_mix:'“{a}” meets “{b}” — a sound that never existed. You just invented it.',fusion_playlist:'Fusion Playlist',save_playlist:'💾 Save as Playlist',pl_header_add:'Add to playlist',pl_make_first:'You have no playlists yet — create one below:',remove_song:'Remove',delete_q:'Delete playlist “{n}”?',new_pl_title:'New Playlist',add_pl_title:'Add to Playlist',shuffle_play:'Shuffle Play',tracks_word:'tracks',search_none:'No results found 😕',level_xp:'Level {l} • {x} XP',story_stats:'Streams: {p} • MusicLand Score: {s}',phrase_title:'Musical phrase of ',phrase_sub:'Learn this phrase — it\'s how locals talk about music!',typed_mood:'songs',decade_word:'the {d}s',genre_country_n:'{n} countries',genre_best:'Top: {t}',mood_top:'Top {a} • {n} songs',followers_word:'following',globe_pick_sub:'30 countries are waiting for you',live_nav:'Live Charts',live_eyebrow:'Charts — Updated Live',live_sub:'Real charts blended live from Deezer and Apple Music. Refreshed automatically as the platforms update.',tab_day:'Today',tab_week:'This Week',tab_month:'This Month',chart_top_day:'Top Songs Today',chart_top_week:'Top Songs This Week',chart_top_month:'Top Songs This Month',live_updated_now:'● Live • updated just now',live_updated_min:'● Live • updated {n}m ago',live_updated_hr:'● Live • updated {n}h ago',live_refresh:'Refresh',live_loading:'Fetching live charts…',live_fail:'Live charts are unreachable right now — showing your last saved charts.',live_toast_ok:'📈 Charts updated — fresh from the platforms',live_country_na:'The live chart is not available for this country yet.',live_country_title:'Live Top Songs',live_retry:'Try again',tab_live:'Live Chart',venues_nav:'Venues',venue_home_title:'Perfect for Your Venue',venues_eyebrow:'For Business',venues_title:'Music for Every Place',venues_sub:'Tap your place and get an instant playlist of top-rated songs fitted to its vibe. Fine-tune with mood, genre and country filters — like a professional DJ.',venue_top_tracks:'top tracks',vf_mood:'Mood',vf_genre:'Genre',vf_country:'Country',vm_all:'All moods',vm_happy:'Happy & upbeat',vm_light:'Light & calm',vm_focus:'Focus',vm_romantic:'Romantic',vm_party:'Party energy',vc_iran:'Iran only',vc_world:'International',vc_specific:'Specific country…',vf_minmatch:'Minimum match',vf_sort:'Sort by',vs_match:'Best match',vs_rated:'Highest rated',vs_energy:'Most energetic',vs_calm:'Calmest',venue_matches:'{n} tracks match your filters',venue_empty:'No tracks match these filters — try lowering the minimum match.',venue_reset:'Reset filters',venue_now_playing:'▶ Now playing: {v} playlist',venue_strong:'top-rated fits',venue_avg_match:'avg. match',venue_play_btn:'Play Venue Playlist',venue_back:'All venues'},
+fa:{brand:'موزیک‌لند',nav_home:'خانه',nav_browse:'مرور',nav_countries:'کشورها',nav_world:'بهترین‌های جهان',nav_fusion:'آزمایشگاه فیوژن',nav_library:'کتابخانه من',side_regions:'بر اساس منطقه',side_quick:'کشف سریع',side_playlists:'پلی‌لیست‌های من',no_playlists:'هنوز پلی‌لیستی نداری',new_playlist:'پلی‌لیست جدید',traveler:'مسافر موسیقی',search_ph:'جستجو: آهنگ، هنرمند، کشور…',quick_roulette:'کشور شانسی',quick_shuffle:'پخش شانسی',greet_morning:'صبح بخیر',greet_afternoon:'ظهر بخیر',greet_evening:'عصر بخیر',greet_night:'نصف‌شب، وقت موسیقیه',greet_sub:'آماده‌ای دور دنیا رو با صدا سفر کنی؟',made_for_you:'پیشنهاد برای تو',reco_global:'بالاترین امتیازهای آهنگ‌های جهان همین حالا',reco_personal:'چون این کشورها رو کاوش کردی',jump_countries:'وارد یه کشور شو',top_artists_world:'برترین هنرمندان جهان',see_all:'مشاهده همه',footer:'موزیک‌لند — یه جهان، همه صداها. امتیازها ترکیبی از Spotify، Apple Music، SoundCloud و Bandcamp.',browse_eyebrow:'مرور',browse_title:'صدای موردعلاقه‌ت رو پیدا کن',browse_sub:'موسیقی رو بر اساس حال‌وهوا، ژانر، منطقه، دهه یا پلتفرم کشف کن.',cat_mood:'بر اساس حال‌وهوا',cat_genre:'بر اساس ژانر',cat_region:'بر اساس منطقه',cat_decade:'بر اساس دهه',cat_platform:'بر اساس پلتفرم',back:'بازگشت',play_all:'پخش همه',countries_eyebrow:'کاوش جهان',countries_title:'۳۰ کشور. ۳۰ صدا.',countries_sub:'یه کشور انتخاب کن تا بهترین‌های موسیقی‌ش رو کشف کنی.',search_country_ph:'جستجوی کشور یا ژانر…',reg_all:'همه',reg_asia:'آسیا',reg_europe:'اروپا',reg_americas:'آمریکا',reg_africa:'آفریقا',reg_oceania:'اقیانوسیه',world_eyebrow:'چارت‌ها',world_title:'بهترین‌های جهان',world_sub:'بالاترین امتیازهای هنرمندان و آهنگ‌ها در Spotify، Apple Music، SoundCloud و Bandcamp.',leaderboard:'لیدربورد هنرمندان',chart_global:'۵۰ برتر — جهانی',chart_sub:'بر اساس پلتفرم موردعلاقه‌ت مرتب کن',plat_all:'امتیاز موزیک‌لند',fusion_title:'آزمایشگاه فیوژن',fusion_sub:'دو کشور انتخاب کن و صدایی بساز که قبلاً وجود نداشته!',country_a:'کشور اول',country_b:'کشور دوم',lib_eyebrow:'مجموعه تو',lib_title:'کتابخانه من',pp_level:'سطح',pp_countries:'کشور',pp_liked:'پسندیده',tab_liked:'آهنگ‌های پسندیده',tab_playlists:'پلی‌لیست‌ها',tab_recent:'اخیراً پخش‌شده',tab_following:'دنبال‌شده‌ها',now_playing:'در حال پخش',np_empty:'یه آهنگ انتخاب کن تا اینجا نمایش داده بشه.',p_default_title:'آهنگی در حال پخش نیست',p_default_sub:'یه آهنگ انتخاب کن تا شروع کنی',close:'بستن',roulette_title:'کشور شانسی',roulette_sub:'بذار شانس مقصد بعدیت رو انتخاب کنه.',roulette_go:'سفر به این کشور',create:'ساختن',pl_name_ph:'نام پلی‌لیست جدید…',tab_tracks:'آهنگ‌های برتر',tab_artists:'هنرمندان',tab_dna:'DNA صدا',tab_time:'ماشین زمان',tab_concerts:'کنسرت‌ها',play:'پخش',shuffle:'شانسی',follow:'دنبال کردن',following:'دنبال‌شده',songs:'آهنگ',artists:'هنرمند',countries_w:'کشور',monthly:'شنونده ماهانه',ml_score:'امتیاز موزیک‌لند',capital:'پایتخت',vibe:'وایب',up_next:'آهنگ‌های بعدی',about:'درباره',dna_title:'DNA صدا',time_title:'ماشین زمان',time_sub:'از دهه‌ها عبور کن و تکامل صدای این کشور رو ببین.',era1:'دوران طلایی سنتی',era2:'دوران طلایی پاپ',era3:'دوران دیجیتال',era4:'دوران استریم',in_decade:'در دهه {d}، {c} در اوج {era} بود. نزدیک‌ترین آهنگ‌ها:',concerts_note:'رادار کنسرت موزیک‌لند کنسرت‌های نزدیک تو رو پیدا می‌کنه و قبل از تموم‌شدن بلیت‌ها خبرت می‌کنه.',reminder_set:'🎟️ یادآوری کنسرت تنظیم شد!',liked_songs:'آهنگ‌های پسندیده',your_playlists:'پلی‌لیست‌های تو',no_favs:'هنوز آهنگی رو پسند نکردی. روی قلب هر آهنگ بزن.',no_history:'هنوز چیزی پخش نکردی. آهنگ‌های اخیرت اینجا میان.',no_following:'هنوز کشوری رو دنبال نکردی. تو صفحه هر کشور دکمه دنبال‌کردن هست.',no_playlists_lib:'هنوز پلی‌لیستی نداری. یکی بساز یا روی علامت + کنار هر آهنگ بزن.',songs_count:'{n} آهنگ',shuffle_on:'🔀 شافل روشن شد',shuffle_off:'شافل خاموش شد',repeat_off:'تکرار خاموش',repeat_all:'تکرار همه',repeat_one:'تکرار این آهنگ',toast_fav_add:'❤️ به آهنگ‌های پسندیده اضافه شد +۱۵ XP',toast_fav_rm:'از آهنگ‌های پسندیده حذف شد',toast_stamp:'🎫 مهر کشور تو پاسپورتت زده شد! +۵۰ XP',toast_playing:'▶ در حال پخش: {t} — {a}',toast_pick:'اول یه آهنگ انتخاب کن 🎵',toast_pl_created:'✅ پلی‌لیست «{n}» ساخته شد',toast_pl_added:'✅ به «{n}» اضافه شد',toast_pl_exists:'قبلاً تو این پلی‌لیست هست ℹ️',toast_pl_deleted:'🗑️ پلی‌لیست حذف شد',toast_fusion_saved:'💾 پلی‌لیست فیوژن ذخیره شد!',toast_roulette:'🎡 شانس، {c} رو انتخاب کرد!',fusion_result:'نتیجه آزمایشگاه فیوژن',fusion_mix:'ترکیب «{a}» با «{b}» — صدایی که قبلاً وجود نداشت. تو اختراعش کردی!',fusion_playlist:'پلی‌لیست فیوژن',save_playlist:'💾 ذخیره به‌عنوان پلی‌لیست',pl_header_add:'افزودن به پلی‌لیست',pl_make_first:'هنوز پلی‌لیستی نداری — پایین یکی بساز:',remove_song:'حذف آهنگ',delete_q:'پلی‌لیست «{n}» حذف شود؟',new_pl_title:'پلی‌لیست جدید',add_pl_title:'افزودن به پلی‌لیست',shuffle_play:'پخش شانسی',tracks_word:'آهنگ',search_none:'چیزی پیدا نشد 😕',level_xp:'سطح {l} • {x} XP',story_stats:'پخش: {p} بار • امتیاز موزیک‌لند: {s}',phrase_title:'عبارت موسیقی ',phrase_sub:'این عبارت رو یاد بگیر — اینجوری اهل اون کشور از موسیقی حرف می‌زنن!',typed_mood:'آهنگ',decade_word:'دهه {d}',genre_country_n:'{n} کشور',genre_best:'برترین: {t}',mood_top:'برترین {a} • {n} آهنگ',followers_word:'دنبال‌کننده',globe_pick_sub:'۳۰ کشور منتظرتن',live_nav:'چارت زنده',live_eyebrow:'چارت‌ها — به‌روز زنده',live_sub:'چارت‌های واقعی ترکیب‌شده از Deezer و Apple Music — با تغییر پلتفرم‌ها خودکار به‌روز می‌شن.',tab_day:'امروز',tab_week:'این هفته',tab_month:'این ماه',chart_top_day:'آهنگ‌های برتر امروز',chart_top_week:'آهنگ‌های برتر این هفته',chart_top_month:'آهنگ‌های برتر این ماه',live_updated_now:'● زنده • همین الان به‌روز شد',live_updated_min:'● زنده • {n} دقیقه پیش به‌روز شد',live_updated_hr:'● زنده • {n} ساعت پیش به‌روز شد',live_refresh:'به‌روزرسانی',live_loading:'در حال دریافت چارت زنده…',live_fail:'چارت زنده الان در دسترس نیست — آخرین نسخه ذخیره‌شده نمایش داده می‌شه.',live_toast_ok:'📈 چارت‌ها به‌روز شدن — تازه از پلتفرم‌ها',live_country_na:'چارت زنده برای این کشور هنوز در دسترس نیست.',live_country_title:'آهنگ‌های برتر زنده',live_retry:'تلاش دوباره',tab_live:'چارت زنده',venues_nav:'مکان‌ها',venue_home_title:'مناسب فضای شما',venues_eyebrow:'برای کسب‌وکارها',venues_title:'موسیقی مناسب هر مکان',venues_sub:'مکانت رو انتخاب کن تا فوراً پلی‌لیست آهنگ‌های برترِ متناسب با فضای اون رو بگیری. با فیلتر حال‌وهوا، ژانر و کشور — مثل یه دی‌جی حرفه‌ای — ریزتنظیمش کن.',venue_top_tracks:'آهنگ برتر',vf_mood:'حال‌وهوا',vf_genre:'ژانر',vf_country:'کشور',vm_all:'همه حال‌وهواها',vm_happy:'شاد و پرانرژی',vm_light:'لایت و آرام',vm_focus:'تمرکز',vm_romantic:'رمانتیک',vm_party:'انرژی مهمانی',vc_iran:'فقط ایرانی',vc_world:'بین‌المللی',vc_specific:'کشور خاص…',vf_minmatch:'حداقل تطابق',vf_sort:'مرتب‌سازی',vs_match:'بهترین تطابق',vs_rated:'بالاترین امتیاز',vs_energy:'پرانرژی‌ترین',vs_calm:'آرام‌ترین',venue_matches:'{n} آهنگ با فیلترهای تو جوره',venue_empty:'هیچ آهنگی با این فیلترها جور نیست — حداقل تطابق رو کمتر کن.',venue_reset:'حذف همه فیلترها',venue_now_playing:'▶ در حال پخش: پلی‌لیست {v}',venue_strong:'آهنگ برترِ متناسب',venue_avg_match:'میانگین تطابق',venue_play_btn:'پخش پلی‌لیست مکان',venue_back:'همه مکان‌ها'}
 };
 const GENRE_EN = {'پاپ':'Pop','راک':'Rock','الکترونیک':'Electronic','سنتی':'Traditional','هیپ‌هاپ':'Hip-Hop','جاز':'Jazz','فلامنکو':'Flamenco','رجئتون':'Reggaeton','پاپ لاتین':'Latin Pop','کانتری':'Country','R&B':'R&B','ایندie':'Indie','ایندی':'Indie','شانسون':'Chanson','متال صنعتی':'Industrial Metal','راک صنعتی':'Industrial Rock','کراوت‌راک':'Krautrock','تلفیقی':'Fusion','بلوز':'Blues','سنتی/تلفیقی':'Traditional/Fusion','کلاسیک':'Classical','مردمی':'Folk','آفروبیت':'Afrobeat','سامبا':'Samba','تانگو':'Tango','کی‌پاپ':'K-Pop','پاپ کلاسیک':'Classic Pop','پاپ/رپ':'Pop/Rap','پاپ/سول':'Pop/Soul','پاپ/دنس':'Pop/Dance','پاپ/R&B':'Pop/R&B','پاپ آلترناتیو':'Alt Pop','R&B/پاپ':'R&B/Pop','ایندie راک':'Indie Rock','ایندی راک':'Indie Rock','new age':'New Age','نیوایج':'New Age','الکترونیک/هیپ‌هاپ':'Electronic/Hip-Hop','راک/پاپ':'Rock/Pop','پاپ/راک':'Pop/Rock','سول':'Soul','فانک':'Funk','دیسکو':'Disco','هیپ هاپ':'Hip-Hop','رپ':'Rap','هیپ‌هاپ/پاپ':'Hip-Hop/Pop','آلترناتیو':'Alternative','سینث‌پاپ':'Synth-Pop','world':'World','جهانی':'World','بوم‌با':'Boom Bap','ترپ':'Trap','رگی':'Reggae','دنس‌هال':'Dancehall','آمارپیiano':'Amapiano','آفروپاپ':'Afropop','بالاد':'Ballad','عاشقانه':'Romantic','محلی':'Folk','پاپ/فولک':'Pop/Folk','فولک':'Folk','راک آلترناتیو':'Alt Rock','متال':'Metal','هوی متال':'Heavy Metal','پانک':'Punk','بلوز/راک':'Blues Rock'};
 function genreEN(g){ if(GENRE_EN[g]) return GENRE_EN[g]; if(String(g).toLowerCase().includes('indie')||String(g).includes('ایند')) return 'Indie'; return g; }
@@ -55,7 +55,7 @@ let state = {
   shuffle:false, repeat:'off', volume: parseFloat(localStorage.getItem('ml_vol')||'0.8'),
   fusionA:'iran', fusionB:'japan', worldPlatform:'all', decade:2020,
   xp: parseInt(localStorage.getItem('ml_xp')||'0'),
-  resultsKeys:[], pendingAddKey:null, livePeriod:'day'
+  resultsKeys:[], pendingAddKey:null, livePeriod:'day', venueId:null, vf:{mood:'all',genre:'all',country:'all',countryId:'',minMatch:70,sort:'match',shuffle:false}
 };
 function normalizeKey(k){ if(typeof k!=='string') return k; if(k.indexOf('live:')===0) return k; if(k.includes('|')) return k; const i=k.indexOf(':'); return i>-1 ? k.slice(0,i)+'|'+k.slice(i+1) : k; }
 const keyOf = (cid,title)=> cid+'|'+title;
@@ -189,7 +189,7 @@ function showView(v,push=true){
   state.view=v;
   $$('.view').forEach(el=>el.classList.remove('active'));
   const el=$('#view-'+v); if(el) el.classList.add('active');
-  const map={country:'countries',results:'browse'};
+  const map={country:'countries',results:'browse',venue:'venues'};
   const navKey=map[v]||v;
   $$('.side-nav button[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===navKey));
   window.scrollTo({top:0,behavior:'smooth'});
@@ -200,6 +200,8 @@ function showView(v,push=true){
   if(v==='fusion') renderFusion();
   if(v==='browse') renderBrowse();
   if(v==='chart') renderChart();
+  if(v==='venues') renderVenuesHome();
+  if(v==='venue') renderVenueDetail();
 }
 $$('.side-nav button[data-view]').forEach(b=> b.addEventListener('click', ()=> showView(b.dataset.view)));
 function goBack(){ if(histIdx>0){ histIdx--; showView(histStack[histIdx],false); } else showView('home',false); }
@@ -232,6 +234,8 @@ function toggleLang(){
 function renderAll(){
   renderHome(); renderBrowse(); renderCountries(); renderSidePlaylists(); renderPassport(); renderLibrary(); renderFusion();
   if(state.view==='world') renderWorld();
+  if(state.view==='venues') renderVenuesHome();
+  if(state.view==='venue') renderVenueDetail();
   if(state.view==='country') renderCountryDetail();
   if(state.view==='results' && state.resultsKeys.length){
     $('#results-list').innerHTML=rowsForKeys(state.resultsKeys); bindArts();
@@ -326,6 +330,7 @@ function renderHome(){
     </div>`).join('');
   bindArts();
   renderLiveHome();
+  renderHomeVenues();
 }
 function playMoodTop(id){
   const top=moodTracks(id,25);
@@ -1311,6 +1316,217 @@ async function loadCountryLive(id){
     persistLive();
   }catch(e){ countryLiveCache[id]={items:[],at:Date.now(),failed:true}; }
   if(state.tab==='live'&&state.countryId===id){ const panel=$('#panel-body'); if(panel){ panel.innerHTML=liveCountryHTML(c); bindArts(panel); } }
+}
+
+// ---------- VENUES / BUSINESS MODE ----------
+const VENUES=[
+{id:'cafe',icon:'coffee',grad:'linear-gradient(135deg,#78350f,#d97706)',en:'Café',fa:'کافه',descEn:'Warm acoustic sets for morning coffee and slow evenings.',descFa:'ست‌های آکوستیک گرم برای قهوه صبح و عصرهای آرام.',ranges:{energy:[25,70],dance:[0,62],acoustic:[55,100],electronic:[0,58],traditional:[0,95],modern:[0,85]},weights:{acoustic:.34,energy:.18,dance:.12,electronic:.12,traditional:.12,modern:.12},genres:['جاز','سنتی','پاپ','تلفیقی']},
+{id:'restaurant',icon:'utensils',grad:'linear-gradient(135deg,#991b1b,#ef4444)',en:'Restaurant',fa:'رستوران',descEn:'Elegant background music that never fights the conversation.',descFa:'موسیقی پس‌زمینه شیک که هیچ‌وقت با گفتگو نمی‌جنگه.',ranges:{energy:[28,70],dance:[0,62],acoustic:[45,100],electronic:[0,60],traditional:[10,95],modern:[0,85]},weights:{acoustic:.30,traditional:.20,energy:.18,electronic:.12,dance:.10,modern:.10},genres:['سنتی','جاز','پاپ','شانسون']},
+{id:'boutique',icon:'shirt',grad:'linear-gradient(135deg,#be185d,#ec4899)',en:'Boutique & Fashion',fa:'بوتیک و پوشاک',descEn:'Fresh, stylish sound that keeps shoppers browsing longer.',descFa:'صدای تازه و شیک که مشتری رو بیشتر نگه می‌داره.',ranges:{energy:[45,82],dance:[25,78],acoustic:[20,80],electronic:[25,80],modern:[50,100],traditional:[0,50]},weights:{modern:.26,dance:.22,electronic:.20,energy:.20,acoustic:.12},genres:['پاپ','الکترونیک','R&B']},
+{id:'mall',icon:'bag',grad:'linear-gradient(135deg,#6d28d9,#a855f7)',en:'Shopping Mall',fa:'مرکز خرید',descEn:'Upbeat, friendly energy for busy retail floors.',descFa:'انرژی شاد و دوستانه برای طبقات شلوغ خرید.',ranges:{energy:[45,80],dance:[25,78],acoustic:[20,80],electronic:[20,82],modern:[45,100],traditional:[0,60]},weights:{dance:.24,energy:.22,modern:.20,electronic:.20,acoustic:.14},genres:['پاپ','الکترونیک','راک']},
+{id:'amusement',icon:'ferris',grad:'linear-gradient(135deg,#f59e0b,#f43f5e)',en:'Amusement Park',fa:'شهربازی',descEn:'Pure joy at full volume — bright, fast and unforgettable.',descFa:'شادی خالص با تمام حجم — روشن، سریع و فراموش‌نشدنی.',ranges:{energy:[68,100],dance:[58,100],acoustic:[0,70],electronic:[25,95],modern:[40,100],traditional:[0,50]},weights:{energy:.30,dance:.30,electronic:.20,modern:.20},genres:['پاپ','رجئتون','فلامنکو','الکترونیک'],avoid:['متال صنعتی','راک صنعتی']},
+{id:'entertainment',icon:'gamepad',grad:'linear-gradient(135deg,#4f46e5,#06b6d4)',en:'Entertainment Complex',fa:'مجتمع تفریحی',descEn:'Cinema lobbies, game zones and family halls, all covered.',descFa:'لابی سینما، گیم‌سنتر و سالن‌های خانوادگی — همه پوشش داده می‌شن.',ranges:{energy:[55,95],dance:[40,92],acoustic:[0,70],electronic:[35,100],modern:[55,100],traditional:[0,50]},weights:{energy:.26,electronic:.26,dance:.24,modern:.24},genres:['الکترونیک','پاپ','هیپ‌هاپ']},
+{id:'sports',icon:'dumbbell',grad:'linear-gradient(135deg,#dc2626,#f97316)',en:'Sports & Gym',fa:'باشگاه ورزشی',descEn:'High-BPM fuel for workouts, classes and competitions.',descFa:'سوخت پرانرژی برای تمرین، کلاس‌ها و مسابقه‌ها.',ranges:{energy:[76,100],dance:[45,95],acoustic:[0,65],electronic:[20,100],modern:[40,100],traditional:[0,40]},weights:{energy:.38,dance:.22,electronic:.20,modern:.20},genres:['الکترونیک','هیپ‌هاپ','راک','رجئتون']},
+{id:'hotel',icon:'building',grad:'linear-gradient(135deg,#854d0e,#eab308)',en:'Hotel & Lobby',fa:'هتل و لابی',descEn:'Refined calm for arrivals, lounges and fine dining.',descFa:'آرامش شیک برای پذیرش، لانژ و رستوران لوکس.',ranges:{energy:[12,60],dance:[0,52],acoustic:[50,100],electronic:[0,55],traditional:[15,95],modern:[0,80]},weights:{acoustic:.30,traditional:.20,energy:.18,electronic:.16,dance:.16},genres:['جاز','سنتی','شانسون','پاپ']},
+{id:'salon',icon:'scissors',grad:'linear-gradient(135deg,#db2777,#f472b6)',en:'Salon & Barbershop',fa:'آرایشگاه',descEn:'A relaxed groove that makes waiting feel shorter.',descFa:'ریتمی ریلکس که زمان انتظار رو کوتاه‌تر حس می‌کنه.',ranges:{energy:[38,75],dance:[18,75],acoustic:[25,85],electronic:[10,75],modern:[20,90],traditional:[0,70]},weights:{dance:.24,energy:.22,acoustic:.22,electronic:.20,modern:.12},genres:['پاپ','R&B','الکترونیک']},
+{id:'bookstore',icon:'book',grad:'linear-gradient(135deg,#065f46,#10b981)',en:'Bookstore',fa:'کتاب‌فروشی',descEn:'Quiet pages deserve quiet, beautiful sound.',descFa:'برای صفحه‌های آرام، صدایی آرام و زیبا.',ranges:{energy:[8,55],dance:[0,45],acoustic:[58,100],electronic:[0,42],traditional:[10,95],modern:[0,70]},weights:{acoustic:.40,traditional:.20,energy:.16,electronic:.12,dance:.12},genres:['سنتی','جاز','تلفیقی']},
+{id:'spa',icon:'leaf',grad:'linear-gradient(135deg,#0f766e,#2dd4bf)',en:'Spa & Wellness',fa:'اسپا و تندرستی',descEn:'Breathing-room ambience for massage and meditation.',descFa:'فضای تنفسی برای ماساژ و مدیتیشن.',ranges:{energy:[0,45],dance:[0,35],acoustic:[55,100],electronic:[0,50],traditional:[15,100],modern:[0,60]},weights:{acoustic:.36,energy:.20,traditional:.20,electronic:.14,dance:.10},genres:['سنتی','تلفیقی','جاز']},
+{id:'kids',icon:'smile',grad:'linear-gradient(135deg,#0284c7,#38bdf8)',en:'Kids & Family',fa:'کودک و خانواده',descEn:'Safe, happy, sing-along friendly tunes for little guests.',descFa:'آهنگ‌های شاد و امنِ هم‌خواندنی برای مهمان‌های کوچولو.',ranges:{energy:[45,85],dance:[40,92],acoustic:[40,95],electronic:[0,60],modern:[20,90],traditional:[0,80]},weights:{dance:.30,acoustic:.26,energy:.24,electronic:.20},genres:['پاپ','فلامنکو'],avoid:['هیپ‌هاپ','متال صنعتی','راک صنعتی','رجئتون']},
+{id:'clinic',icon:'shield',grad:'linear-gradient(135deg,#0e7490,#22d3ee)',en:'Clinic Waiting Room',fa:'سالن انتظار درمانگاه',descEn:'Soothing sound that lowers stress while people wait.',descFa:'صدایی آرامش‌بخش که استرس انتظار رو کم می‌کنه.',ranges:{energy:[0,50],dance:[0,40],acoustic:[55,100],electronic:[0,45],traditional:[10,95],modern:[0,65]},weights:{acoustic:.34,energy:.20,traditional:.16,electronic:.16,dance:.14},genres:['سنتی','جاز','تلفیقی']},
+{id:'supermarket',icon:'cart',grad:'linear-gradient(135deg,#15803d,#4ade80)',en:'Supermarket',fa:'سوپرمارکت',descEn:'Familiar, feel-good hits that keep the aisles moving.',descFa:'هیت‌های آشنا و حس‌خوب که راهروها رو روون نگه می‌دارن.',ranges:{energy:[35,72],dance:[10,68],acoustic:[30,85],electronic:[5,70],modern:[25,90],traditional:[0,85]},weights:{energy:.22,dance:.20,acoustic:.20,modern:.20,electronic:.18},genres:['پاپ','سنتی','راک']},
+{id:'office',icon:'briefcase',grad:'linear-gradient(135deg,#334155,#64748b)',en:'Office & Coworking',fa:'دفتر کار و اشتراکی',descEn:'Focus-friendly background that keeps energy steady all day.',descFa:'پس‌زمینه دوستدار تمرکز که انرژی رو تمام روز ثابت نگه می‌داره.',ranges:{energy:[22,65],dance:[0,55],acoustic:[45,95],electronic:[8,72],modern:[15,90],traditional:[0,85]},weights:{acoustic:.30,energy:.20,electronic:.20,modern:.16,dance:.14},genres:['الکترونیک','جاز','تلفیقی','پاپ']}
+];
+const VENUE_MOODS=[
+ {id:'all',test:null},
+ {id:'happy',test:d=>d.dance>=60&&d.energy>=58},
+ {id:'light',test:d=>d.energy<=72&&(d.acoustic>=48||d.electronic<=58)},
+ {id:'focus',test:d=>d.acoustic>=52&&d.dance<=62},
+ {id:'romantic',test:d=>d.acoustic>=48&&d.energy>=22&&d.energy<=82},
+ {id:'party',test:d=>d.dance>=66&&d.energy>=70}
+];
+const venueBaseCache={};
+function getVenue(id){ return VENUES.find(v=>v.id===id); }
+function venueName(v){ return state.lang==='fa'?v.fa:v.en; }
+function venueDesc(v){ return state.lang==='fa'?v.descFa:v.descEn; }
+function dnaAffinity(dna,venue){
+  let total=0,wsum=0;
+  DNA_KEYS.forEach(dim=>{
+    const w=(venue.weights&&venue.weights[dim])||0.05;
+    const range=venue.ranges?venue.ranges[dim]:null;
+    const val=dna[dim]||0;
+    let sc=70;
+    if(range){
+      if(val<range[0]) sc=Math.max(0,100-(range[0]-val)*2.2);
+      else if(val>range[1]) sc=Math.max(0,100-(val-range[1])*2.2);
+      else sc=100;
+    }
+    total+=sc*w; wsum+=w;
+  });
+  return wsum?total/wsum:70;
+}
+function venueSuitability(tr,c,venue){
+  const base=(typeof tr.score==='number')?tr.score:mlScore(tr.s);
+  let aff=dnaAffinity(c.dna,venue);
+  if(venue.genres&&c.genres.some(g=>venue.genres.includes(g))) aff+=4;
+  if(venue.avoid&&c.genres.some(g=>venue.avoid.includes(g))) aff-=20;
+  return Math.max(0,Math.min(100,Math.round(0.55*base+0.45*Math.min(100,Math.max(0,aff)))));
+}
+function venueBaseList(venue){
+  if(venueBaseCache[venue.id]) return venueBaseCache[venue.id];
+  const list=allTracks().map(x=>({key:keyOf(x.country.id,x.t),tr:x,country:x.country,match:venueSuitability(x,x.country,venue)}));
+  list.sort((a,b)=>b.match-a.match||b.tr.score-a.tr.score);
+  venueBaseCache[venue.id]=list;
+  return list;
+}
+function applyVenueFilters(venue){
+  const f=state.vf;
+  let list=venueBaseList(venue);
+  const mood=VENUE_MOODS.find(m=>m.id===f.mood);
+  if(mood&&mood.test) list=list.filter(it=>mood.test(it.country.dna));
+  if(f.genre&&f.genre!=='all') list=list.filter(it=>it.country.genres.includes(f.genre));
+  if(f.country==='iran') list=list.filter(it=>it.country.id==='iran');
+  else if(f.country==='world') list=list.filter(it=>it.country.id!=='iran');
+  else if(f.country==='specific'&&f.countryId) list=list.filter(it=>it.country.id===f.countryId);
+  list=list.filter(it=>it.match>=f.minMatch);
+  list=[...list];
+  if(f.sort==='rated') list.sort((a,b)=>b.tr.score-a.tr.score);
+  else if(f.sort==='energy') list.sort((a,b)=>b.country.dna.energy-a.country.dna.energy);
+  else if(f.sort==='calm') list.sort((a,b)=>a.country.dna.energy-b.country.dna.energy);
+  else list.sort((a,b)=>b.match-a.match||b.tr.score-a.tr.score);
+  return list;
+}
+function openVenue(id){ if(state.venueId!==id) state.vf={mood:'all',genre:'all',country:'all',countryId:'',minMatch:70,sort:'match',shuffle:false}; state.venueId=id; showView('venue'); }
+function vfSet(key,val){ state.vf[key]=(key==='genre')?dec(val):val; renderVenueDetail(); }
+function vfSeg(val){ state.vf.country=val; state.vf.countryId=''; renderVenueDetail(); }
+function vfCountrySelect(sel){
+  if(sel&&sel.value){ state.vf.country='specific'; state.vf.countryId=sel.value; }
+  else { state.vf.country='all'; state.vf.countryId=''; }
+  renderVenueDetail();
+}
+function vfMatch(v){
+  state.vf.minMatch=+v;
+  const el=$('#vf-match-val'); if(el) el.textContent=v+'%';
+  clearTimeout(window._vfT);
+  window._vfT=setTimeout(()=>renderVenueDetail(),280);
+}
+function vfShuffle(){ state.vf.shuffle=!state.vf.shuffle; renderVenueDetail(); }
+function resetVenueFilters(){ state.vf={mood:'all',genre:'all',country:'all',countryId:'',minMatch:70,sort:'match',shuffle:false}; renderVenueDetail(); }
+function playVenue(){
+  const v=getVenue(state.venueId); if(!v) return;
+  const items=applyVenueFilters(v);
+  if(!items.length){ toast(t('venue_empty')); return; }
+  state.contexts['venue']=items.map(it=>it.key);
+  if(state.vf.shuffle&&!state.shuffle){ state.shuffle=true; syncShuffleBtn(); }
+  if(state.repeat!=='all'){ state.repeat='all'; syncRepeatBtn(); }
+  playKey(enc(items[0].key),'venue');
+  toast(tf('venue_now_playing',{v:venueName(v)}));
+}
+function venueRow(it){
+  const tr=it.tr, c=it.country, key=it.key, match=it.match;
+  const isCur=state.current&&state.current.key===key;
+  const isFav=state.favorites.includes(key);
+  const mcls=match>=85?'hi':match>=70?'mid':'lo';
+  return `<div class="track ${isCur?'playing':''}" data-trackkey="${esc(key)}">
+    <span class="t-eq"><i></i><i></i><i></i><i></i></span>
+    <button class="t-play" onclick="playKey('${enc(key)}','venue')" aria-label="Play">${icon(isCur&&state.playing?'pause':'play','sm')}</button>
+    ${artHTML(key,{t:tr,c:c})}
+    <div class="track-info"><b>${esc(tr.t)}</b><span>${esc(tr.a)} • ${esc(cName(c))} ${c.flag}</span></div>
+    <span class="venue-genres">${c.genres.slice(0,2).map(gg=>`<span class="genre">${esc(genreName(gg))}</span>`).join('')}</span>
+    <div class="scores">${platformBar('Spotify',tr.s.sp,'#1db954')}${platformBar('Apple',tr.s.ap,'#fa2d48')}${platformBar('SoundCloud',tr.s.sc,'#ff7700')}${platformBar('Bandcamp',tr.s.bc,'#629aa9')}</div>
+    <span class="track-dur">${tr.d}</span>
+    <span class="match-badge ${mcls}" title="${t('vf_minmatch')}">${match}%</span>
+    <span class="ml-badge" title="${t('ml_score')}">${tr.score}</span>
+    <div class="row-actions">
+      <button class="act-btn ${isFav?'liked':''}" data-favkey="${esc(key)}" onclick="toggleFavKey('${enc(key)}')">${icon('heart')}</button>
+      <button class="act-btn" onclick="addToPlaylistFlow('${enc(key)}')">${icon('plus')}</button>
+      <button class="act-btn" onclick="showStory('${enc(key)}')">${icon('book')}</button>
+    </div>
+  </div>`;
+}
+function renderVenuesHome(){
+  const box=$('#venues-home'); if(!box) return;
+  box.innerHTML=`
+    <div class="page-head"><div class="eyebrow">${t('venues_eyebrow')}</div><h1>${t('venues_title')}</h1><p>${t('venues_sub')}</p></div>
+    <div class="venue-grid" style="margin-top:22px">${VENUES.map(v=>{
+      const n=venueBaseList(v).filter(it=>it.match>=70).length;
+      return `<div class="venue-tile" style="background:${v.grad}" onclick="openVenue('${v.id}')">
+        <span class="vi">${icon(v.icon,'xl')}</span>
+        <b>${esc(venueName(v))}</b><p>${esc(venueDesc(v))}</p>
+        <span class="venue-n">${icon('note','xs')} ${n} ${t('venue_top_tracks')}</span>
+      </div>`; }).join('')}</div>`;
+}
+function renderHomeVenues(){
+  const box=$('#home-venues'); if(!box) return;
+  const picks=['cafe','restaurant','boutique','sports','amusement','hotel','mall','spa'];
+  box.innerHTML=picks.map(id=>{
+    const v=getVenue(id); if(!v) return '';
+    const n=venueBaseList(v).filter(it=>it.match>=70).length;
+    return `<div class="venue-mini" style="background:${v.grad}" onclick="openVenue('${v.id}')">
+      <span class="vi">${icon(v.icon)}</span>
+      <div><b>${esc(venueName(v))}</b><span>${n} ${t('venue_top_tracks')}</span></div>
+    </div>`;
+  }).join('');
+}
+function renderVenueDetail(){
+  const v=getVenue(state.venueId);
+  if(!v){ showView('venues'); return; }
+  const f=state.vf;
+  const base=venueBaseList(v);
+  const items=applyVenueFilters(v);
+  state.contexts['venue']=items.map(it=>it.key);
+  const gc={}; base.forEach(it=>it.country.genres.forEach(g=>{ gc[g]=(gc[g]||0)+1; }));
+  const genreList=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
+  const strong=base.filter(it=>it.match>=85).length;
+  const top20=base.slice(0,20);
+  const avgMatch=top20.length?Math.round(top20.reduce((a,b)=>a+b.match,0)/top20.length):0;
+  const topGenres=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>genreName(x[0])).join(' • ');
+  const moodChips=VENUE_MOODS.map(m=>`<button class="chip ${f.mood===m.id?'active':''}" onclick="vfSet('mood','${m.id}')">${t('vm_'+m.id)}</button>`).join('');
+  const genreChips=`<button class="chip ${f.genre==='all'?'active':''}" onclick="vfSet('genre','all')">${t('reg_all')}</button>`
+    + genreList.map(g=>`<button class="chip ${f.genre===g?'active':''}" onclick="vfSet('genre','${enc(g)}')">${esc(genreName(g))}</button>`).join('');
+  const segBtn=(val,label)=>`<button class="${f.country===val?'active':''}" onclick="vfSeg('${val}')">${label}</button>`;
+  const countryOpts=`<option value="">${t('vc_specific')}</option>`+COUNTRIES.map(cw=>`<option value="${cw.id}" ${f.country==='specific'&&f.countryId===cw.id?'selected':''}>${cw.flag} ${esc(cName(cw))}</option>`).join('');
+  const sortOpts=[['match',t('vs_match')],['rated',t('vs_rated')],['energy',t('vs_energy')],['calm',t('vs_calm')]]
+    .map(([val,label])=>`<option value="${val}" ${f.sort===val?'selected':''}>${label}</option>`).join('');
+  $('#venue-detail').innerHTML=`
+    <button class="see-all" onclick="showView('venues')"><svg class="ic sm flip"><use href="#i-chev-l"/></svg><span>${t('venue_back')}</span></button>
+    <div class="country-hero">
+      <div class="ch-banner" style="background:${v.grad}">
+        <div class="ch-inner">
+          <div class="venue-hero-icon">${icon(v.icon,'xl')}</div>
+          <h1 style="font-size:clamp(28px,4.4vw,40px)">${esc(venueName(v))}</h1>
+          <p>${esc(venueDesc(v))}</p>
+          <div class="ch-actions">
+            <button class="btn btn-primary" onclick="playVenue()">${icon('play','sm')}${t('venue_play_btn')}</button>
+            <button class="btn ${f.shuffle?'btn-grad':'btn-ghost'}" onclick="vfShuffle()">${icon('shuffle','sm')}${t('shuffle')}</button>
+          </div>
+          <div class="ch-stats">
+            <div class="ch-stat"><b>${strong}</b><span>${t('venue_strong')}</span></div>
+            <div class="ch-stat"><b>${avgMatch}%</b><span>${t('venue_avg_match')}</span></div>
+            <div class="ch-stat"><b>${esc(topGenres)}</b><span>${t('vf_genre')}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card filter-card">
+      <div class="filter-row"><span class="filter-label">${t('vf_mood')}</span><div class="chips-scroll">${moodChips}</div></div>
+      <div class="filter-row"><span class="filter-label">${t('vf_genre')}</span><div class="chips-scroll">${genreChips}</div></div>
+      <div class="filter-row"><span class="filter-label">${t('vf_country')}</span>
+        <div class="seg">${segBtn('all',t('reg_all'))}${segBtn('iran',t('vc_iran'))}${segBtn('world',t('vc_world'))}</div>
+        <select class="ml-select" onchange="vfCountrySelect(this)">${countryOpts}</select>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">${t('vf_minmatch')}</span>
+        <input type="range" min="50" max="95" step="1" value="${f.minMatch}" oninput="vfMatch(this.value)" style="width:190px;accent-color:var(--pink)" aria-label="${t('vf_minmatch')}">
+        <b id="vf-match-val" style="min-width:44px">${f.minMatch}%</b>
+        <span class="filter-label" style="min-width:auto">${t('vf_sort')}</span>
+        <select class="ml-select" onchange="vfSet('sort',this.value)">${sortOpts}</select>
+        <button class="btn btn-ghost btn-sm" style="margin-inline-start:auto" onclick="resetVenueFilters()">${icon('x','sm')}${t('venue_reset')}</button>
+      </div>
+    </div>
+    <p class="venue-count">${tf('venue_matches',{n:items.length})}</p>
+    ${items.length?`<div class="track-list">${items.map(venueRow).join('')}</div>`
+      :`<div class="card" style="text-align:center;padding:36px 20px"><p style="color:var(--muted)">${t('venue_empty')}</p><button class="btn btn-primary btn-sm" style="margin-top:14px" onclick="resetVenueFilters()">${t('venue_reset')}</button></div>`}`;
+  bindArts();
 }
 
 // ---------- INIT ----------
