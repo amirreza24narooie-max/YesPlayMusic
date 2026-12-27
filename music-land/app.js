@@ -8,6 +8,7 @@ const dec = s => { try{ return decodeURIComponent(s); }catch(e){ return s; } };
 const selEsc = s => (window.CSS && CSS.escape) ? CSS.escape(s) : String(s).replace(/["\\]/g,'\\$&');
 function hashHue(seed){ let h=0; for(const ch of String(seed)) h=(h*31+ch.charCodeAt(0))%360; return h; }
 function load(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
+function arrOf(v){ return Array.isArray(v)?v:[]; }
 
 // ---------- i18n ----------
 const I18N = {
@@ -45,11 +46,11 @@ const lang0 = localStorage.getItem('ml_lang') || 'en';
 let state = {
   lang: (lang0==='fa'||lang0==='en') ? lang0 : 'en',
   view:'home', countryId:null, tab:'tracks', region:'all', libTab:'favs', openPlaylistId:null,
-  favorites: load('ml_favs',[]).map(normalizeKey),
-  visited: load('ml_visited',[]),
-  playlists: load('ml_playlists',[]),
-  history: load('ml_history',[]).map(normalizeKey),
-  following: load('ml_following',[]),
+  favorites: arrOf(load('ml_favs',[])).filter(x=>typeof x==='string').map(normalizeKey),
+  visited: arrOf(load('ml_visited',[])),
+  playlists: arrOf(load('ml_playlists',[])).filter(p2=>p2&&typeof p2==='object').map((p2,i)=>({id:p2.id||('p'+i),name:String(p2.name||'Playlist'),icon:p2.icon||'♪',tracks:arrOf(p2.tracks)})),
+  history: arrOf(load('ml_history',[])).filter(x=>typeof x==='string').map(normalizeKey),
+  following: arrOf(load('ml_following',[])),
   queue:[], baseQueue:[], idx:0, contexts:{},
   current:null, playing:false, progress:0, timer:null, duration:210, real:false,
   shuffle:false, repeat:'off', volume: parseFloat(localStorage.getItem('ml_vol')||'0.8'),
@@ -271,6 +272,7 @@ function restartCurrent(){
 
 // ---------- Navigation (with history) ----------
 let histStack=[], histIdx=-1;
+let _lastShow={v:'',t:0};
 function showView(v,push=true){
   state.view=v;
   toggleSidebar(false);
@@ -282,7 +284,8 @@ function showView(v,push=true){
   $$('button[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===navKey));
   try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ try{ window.scrollTo(0,0); }catch(e2){} }
   toggleSidebar(false);
-  if(push){ histStack=histStack.slice(0,histIdx+1); histStack.push(v); histIdx=histStack.length-1; }
+  const _now=Date.now(); const _dup=(v===_lastShow.v && _now-_lastShow.t<80); _lastShow={v:v,t:_now};
+  if(push && !_dup){ histStack=histStack.slice(0,histIdx+1); histStack.push(v); histIdx=histStack.length-1; }
   if(v==='world') renderWorld();
   if(v==='library') renderLibrary();
   if(v==='fusion') renderFusion();
@@ -2711,7 +2714,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='33';
+const SHELL_VER='34';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{

@@ -895,3 +895,10 @@ body::before{background:
   .sidebar{visibility:hidden;transition:transform .25s var(--ease),visibility 0s linear .25s}
   .sidebar.open{visibility:visible;transition:transform .25s var(--ease)}
 }
+
+/* ===== v34: kill double-tap zoom + overflow guards ===== */
+html{-webkit-text-size-adjust:100%}
+body,button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+.track-info{min-width:0}
+.track{max-width:100%}
+.hero-body h3{overflow-wrap:break-word}

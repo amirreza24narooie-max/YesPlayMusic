@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>MusicLand — Discover the World's Music</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0b10">
@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 
@@ -504,8 +504,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=33"></script>
-<script src="app.js?v=33"></script>
+<script src="data.js?v=34"></script>
+<script src="app.js?v=34"></script>
 <div class="install-modal" id="install-modal" onclick="if(event.target===this)closeInstall()">
   <div class="install-card">
     <button class="install-x" onclick="closeInstall()" aria-label="Close">✕</button>
@@ -514,11 +514,11 @@
   </div>
 </div>
 <nav class="mobile-tabs" id="mobile-tabs" aria-label="Main">
-  <button data-view="home"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="nav_home">Home</span></button>
-  <button data-view="browse"><svg class="ic"><use href="#i-compass"/></svg><span data-i18n="nav_browse">Browse</span></button>
-  <button data-view="countries"><svg class="ic"><use href="#i-globe"/></svg><span data-i18n="nav_countries">Countries</span></button>
-  <button data-view="chart"><svg class="ic"><use href="#i-trend"/></svg><span data-i18n="live_nav">Live Charts</span></button>
-  <button data-view="library"><svg class="ic"><use href="#i-library"/></svg><span data-i18n="nav_library">Your Library</span></button>
+  <button data-view="home" onclick="showView('home')"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="nav_home">Home</span></button>
+  <button data-view="browse" onclick="showView('browse')"><svg class="ic"><use href="#i-compass"/></svg><span data-i18n="nav_browse">Browse</span></button>
+  <button data-view="countries" onclick="showView('countries')"><svg class="ic"><use href="#i-globe"/></svg><span data-i18n="nav_countries">Countries</span></button>
+  <button data-view="chart" onclick="showView('chart')"><svg class="ic"><use href="#i-trend"/></svg><span data-i18n="live_nav">Live Charts</span></button>
+  <button data-view="library" onclick="showView('library')"><svg class="ic"><use href="#i-library"/></svg><span data-i18n="nav_library">Your Library</span></button>
 </nav>
 </body>
 </html>
