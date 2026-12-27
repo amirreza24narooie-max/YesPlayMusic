@@ -535,3 +535,11 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:none;border-ra
 .user-meta span{display:block;font-size:11px;color:var(--muted);direction:ltr;text-align:left}
 .user-logout{background:none;border:0;color:var(--muted);cursor:pointer;display:flex;padding:6px}
 .user-logout:hover{color:#f87171}
+
+/* ===== OTP ===== */
+.otp-row{display:flex;justify-content:space-between;align-items:center}
+.otp-link{background:none;border:0;color:var(--pink);cursor:pointer;font-family:inherit;font-size:13px;padding:4px 0}
+.otp-link:hover{text-decoration:underline}
+.otp-cool{opacity:.45;pointer-events:none;text-decoration:none!important}
+.otp-demo{background:rgba(52,211,153,.1);border:1px dashed rgba(52,211,153,.5);color:#6ee7b7;border-radius:12px;padding:10px 14px;font-size:13px;text-align:center}
+.otp-demo b{font-size:17px;letter-spacing:3px;direction:ltr;display:inline-block;margin-inline-start:6px}

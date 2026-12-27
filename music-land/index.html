@@ -6,7 +6,7 @@
 <title>MusicLand — Discover the World's Music</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -424,9 +424,10 @@
   <div class="modal">
     <h3 data-i18n="admin_login_title">Admin Login</h3>
     <p data-i18n="admin_login_sub" style="color:var(--muted);font-size:13px;margin:6px 0 4px">Enter the admin phone number or email to unlock the control panel.</p>
-    <div class="pl-form">
-      <input id="admin-input" data-i18n-ph="admin_ph" placeholder="Phone or email" onkeydown="if(event.key==='Enter')adminLogin()">
-      <button class="btn btn-primary" onclick="adminLogin()" data-i18n="admin_login_btn">Login</button>
+    <div class="auth-form" style="margin-top:12px">
+      <input id="admin-input" class="auth-input" data-i18n-ph="admin_ph" placeholder="Phone or email" autocomplete="username">
+      <input id="admin-pass" type="password" class="auth-input" data-i18n-ph="admin_pass_ph" placeholder="Admin password" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()">
+      <button class="btn btn-primary auth-submit" onclick="adminLogin()" data-i18n="admin_login_btn">Login</button>
     </div>
     <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="closeModal('admin-modal')" data-i18n="close">Close</button>
   </div>
@@ -436,7 +437,7 @@
   <div class="auth-card">
     <div class="auth-brand"><span class="auth-logo"><svg class="ic xl"><use href="#i-note"/></svg></span>
       <h1>MusicLand</h1><p data-i18n="auth_brand_sub">One world, every sound</p></div>
-    <div class="auth-tabs">
+    <div class="auth-tabs" id="auth-tabs">
       <button type="button" id="auth-tab-login" class="active" onclick="authTab('login')" data-i18n="auth_login">Login</button>
       <button type="button" id="auth-tab-signup" onclick="authTab('signup')" data-i18n="auth_signup">Sign Up</button>
     </div>
@@ -454,13 +455,25 @@
       <div class="auth-err" id="su-err"></div>
       <button class="btn btn-primary auth-submit" type="submit" data-i18n="auth_signup_btn">Create account</button>
     </form>
+    <div id="otp-box" class="auth-form" style="display:none">
+      <h3 style="text-align:center" data-i18n="otp_title">Verification code</h3>
+      <p id="otp-sub" style="text-align:center;color:var(--muted);font-size:13px"></p>
+      <input id="otp-input" class="auth-input" inputmode="numeric" maxlength="6" data-i18n-ph="otp_ph" placeholder="6-digit code" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyOtp();}">
+      <div class="auth-err" id="otp-err"></div>
+      <button type="button" class="btn btn-primary auth-submit" onclick="verifyOtp()" data-i18n="otp_verify">Verify</button>
+      <div class="otp-row">
+        <button type="button" id="otp-resend" class="otp-link" onclick="resendOtp()">Resend code</button>
+        <button type="button" class="otp-link" onclick="cancelOtp()" data-i18n="back">Back</button>
+      </div>
+      <div class="otp-demo"><span data-i18n="otp_sms_demo">Demo SMS · your MusicLand code is</span> <b id="otp-demo-code">------</b></div>
+    </div>
     <button type="button" class="auth-admin-link" onclick="openAdmin()" data-i18n="auth_admin_link">I am the admin</button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="data.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
