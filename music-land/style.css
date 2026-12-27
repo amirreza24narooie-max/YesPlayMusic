@@ -989,3 +989,10 @@ input[type="range"].mix-range{ accent-color:var(--pink) }
 
 .srcs-toggle{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer}
 .srcs-toggle input{width:17px;height:17px;accent-color:var(--accent)}
+.side-srcs{margin:2px 14px 12px;padding:12px 14px;border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(255,255,255,.045)}
+.side-srcs .srcs-toggle{font-size:14px;font-weight:700;color:#fff}
+.side-srcs small{display:block;margin-top:6px;font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.55)}
+.srcs-toggle input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:27px;min-width:46px;border-radius:999px;background:rgba(255,255,255,.20);position:relative;cursor:pointer;accent-color:auto;transition:background .2s}
+.srcs-toggle input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s}
+.srcs-toggle input[type=checkbox]:checked{background:linear-gradient(135deg,#ec4899,#f97316)}
+.srcs-toggle input[type=checkbox]:checked::after{transform:translateX(19px)}
