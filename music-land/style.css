@@ -950,3 +950,11 @@ input[type="range"].mix-range{ accent-color:var(--pink) }
 
 /* v40: full-song chip on live rows */
 .full-chip{font-size:9.5px;font-weight:800;letter-spacing:.05em;color:#06281c;background:linear-gradient(135deg,#34d399,#10b981);padding:3px 8px;border-radius:20px;flex:none;white-space:nowrap}
+
+
+/* v41: mobile rows — stop the score pill squeezing titles */
+@media(max-width:640px){
+  .track .ml-badge{display:none}
+  .track .trend-wrap{font-size:10px}
+  .track-info b{font-size:14px}
+}
