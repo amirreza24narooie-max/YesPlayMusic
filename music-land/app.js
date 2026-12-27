@@ -1,302 +1,521 @@
-// ===== MusicLand App v2 — Professional Layout =====
+// ===== MusicLand v3 — Real artwork, real previews, bilingual, pro player =====
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const icon = (n,cls='') => `<svg class="ic ${cls}"><use href="#i-${n}"/></svg>`;
+const enc = s => encodeURIComponent(s).replace(/'/g,'%27');
+const dec = s => { try{ return decodeURIComponent(s); }catch(e){ return s; } };
+const selEsc = s => (window.CSS && CSS.escape) ? CSS.escape(s) : String(s).replace(/["\\]/g,'\\$&');
+function hashHue(seed){ let h=0; for(const ch of String(seed)) h=(h*31+ch.charCodeAt(0))%360; return h; }
+function load(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
 
-// ---------- Helpers ----------
-const keyOf = (cid, title) => cid + '|' + title;
-function parseKey(k){
-  const i = k.indexOf('|'); if(i>-1) return {cid:k.slice(0,i), title:k.slice(i+1)};
-  const j = k.indexOf(':'); return {cid:k.slice(0,j), title:k.slice(j+1)}; // migrate old format
-}
-function getByKey(k){
-  const {cid,title} = parseKey(k);
-  const c = COUNTRIES.find(x=>x.id===cid); if(!c) return null;
-  const idx = c.tracks.findIndex(t=>t.t===title); if(idx<0) return null;
-  return {t:c.tracks[idx], c, idx};
-}
-function coverStyle(seed){ let h=0; for(const ch of String(seed)) h=(h*31+ch.charCodeAt(0))%360; return `background:linear-gradient(135deg,hsl(${h},70%,45%),hsl(${(h+60)%360},75%,55%))`; }
-function platformBar(label,val,color){ return `<span class="score-pill">${label} <span class="mini-bar"><i style="width:${val}%;background:${color}"></i></span> <b>${val}</b></span>`; }
-function avgScore(c){ return Math.round(c.tracks.reduce((s,t)=>s+mlScore(t.s),0)/c.tracks.length); }
-function enc(s){ return encodeURIComponent(s); }
-function dec(s){ try{ return decodeURIComponent(s); }catch(e){ return s; } }
+// ---------- i18n ----------
+const I18N = {
+en:{brand:'MusicLand',nav_home:'Home',nav_browse:'Browse',nav_countries:'Countries',nav_world:'Top Worldwide',nav_fusion:'Fusion Lab',nav_library:'Your Library',side_regions:'By Region',side_quick:'Quick Discover',side_playlists:'Your Playlists',no_playlists:'No playlists yet',new_playlist:'New Playlist',traveler:'Music Traveler',search_ph:'Search songs, artists, countries…',quick_roulette:'Random Country',quick_shuffle:'Shuffle Play',greet_morning:'Good morning',greet_afternoon:'Good afternoon',greet_evening:'Good evening',greet_night:'Burning the midnight oil',greet_sub:'Ready to circle the globe in sound?',made_for_you:'Made For You',reco_global:'The highest-rated tracks on Earth right now',reco_personal:'Because you explored these countries',jump_countries:'Jump Into a Country',top_artists_world:'Top Artists Worldwide',see_all:'See all',footer:'MusicLand — One world, every sound. Scores blend Spotify, Apple Music, SoundCloud & Bandcamp.',browse_eyebrow:'Browse',browse_title:'Find your sound',browse_sub:'Explore music by mood, genre, region, decade or platform.',cat_mood:'By Mood',cat_genre:'By Genre',cat_region:'By Region',cat_decade:'By Decade',cat_platform:'By Platform',back:'Back',play_all:'Play all',countries_eyebrow:'Explore the world',countries_title:'30 Countries. 30 Sounds.',countries_sub:'Pick a country to discover its greatest music.',search_country_ph:'Search country or genre…',reg_all:'All',reg_asia:'Asia',reg_europe:'Europe',reg_americas:'Americas',reg_africa:'Africa',reg_oceania:'Oceania',world_eyebrow:'Charts',world_title:'Top Worldwide',world_sub:'The highest-rated artists and songs across Spotify, Apple Music, SoundCloud and Bandcamp.',leaderboard:'Artist Leaderboard',chart_global:'Top 50 — Global',chart_sub:'Sort by your favourite platform',plat_all:'MusicLand Score',fusion_title:'Fusion Lab',fusion_sub:'Pick two countries and invent a sound that never existed before.',country_a:'Country A',country_b:'Country B',lib_eyebrow:'Your collection',lib_title:'Your Library',pp_level:'Level',pp_countries:'Countries',pp_liked:'Liked',tab_liked:'Liked Songs',tab_playlists:'Playlists',tab_recent:'Recently Played',tab_following:'Following',now_playing:'Now Playing',np_empty:'Pick a song and it will appear here.',p_default_title:'Nothing playing',p_default_sub:'Pick a song to start listening',close:'Close',roulette_title:'Random Country',roulette_sub:'Let fate choose your next destination.',roulette_go:'Travel there',create:'Create',pl_name_ph:'New playlist name…',tab_tracks:'Top Tracks',tab_artists:'Artists',tab_dna:'Sound DNA',tab_time:'Time Machine',tab_concerts:'Concerts',play:'Play',shuffle:'Shuffle',follow:'Follow',following:'Following',songs:'songs',artists:'artists',countries_w:'countries',monthly:'monthly listeners',ml_score:'MusicLand Score',capital:'Capital',vibe:'Vibe',up_next:'Up Next',about:'About',dna_title:'Sound DNA',time_title:'Time Machine',time_sub:'Drag through the decades and watch this country\'s sound evolve.',era1:'golden traditional era',era2:'golden pop era',era3:'digital era',era4:'streaming era',in_decade:'In the {d}s, {c} was in its {era}. Closest tracks:',concerts_note:'MusicLand Concert Radar finds shows near you and alerts you before tickets sell out.',reminder_set:'🎟️ Concert reminder set!',liked_songs:'Liked Songs',your_playlists:'Your Playlists',no_favs:'No liked songs yet. Tap the heart on any track.',no_history:'Nothing played yet. Your recent tracks will show up here.',no_following:'You are not following any country yet. Tap Follow on a country page.',no_playlists_lib:'No playlists yet. Create one, or press + on any track.',songs_count:'{n} songs',shuffle_on:'🔀 Shuffle on',shuffle_off:'Shuffle off',repeat_off:'Repeat off',repeat_all:'Repeat all',repeat_one:'Repeat one',toast_fav_add:'❤️ Added to Liked Songs +15 XP',toast_fav_rm:'Removed from Liked Songs',toast_stamp:'🎫 Country stamped in your passport! +50 XP',toast_playing:'▶ Now playing: {t} — {a}',toast_pick:'Pick a song first 🎵',toast_pl_created:'✅ Playlist “{n}” created',toast_pl_added:'✅ Added to “{n}”',toast_pl_exists:'Already in this playlist ℹ️',toast_pl_deleted:'🗑️ Playlist deleted',toast_fusion_saved:'💾 Fusion playlist saved!',toast_roulette:'🎡 Fate chose {c}!',fusion_result:'Fusion Lab Result',fusion_mix:'“{a}” meets “{b}” — a sound that never existed. You just invented it.',fusion_playlist:'Fusion Playlist',save_playlist:'💾 Save as Playlist',pl_header_add:'Add to playlist',pl_make_first:'You have no playlists yet — create one below:',remove_song:'Remove',delete_q:'Delete playlist “{n}”?',new_pl_title:'New Playlist',add_pl_title:'Add to Playlist',shuffle_play:'Shuffle Play',tracks_word:'tracks',search_none:'No results found 😕',level_xp:'Level {l} • {x} XP',story_stats:'Streams: {p} • MusicLand Score: {s}',phrase_title:'Musical phrase of ',phrase_sub:'Learn this phrase — it\'s how locals talk about music!',typed_mood:'songs',decade_word:'the {d}s',genre_country_n:'{n} countries',genre_best:'Top: {t}',mood_top:'Top {a} • {n} songs',followers_word:'following',globe_pick_sub:'30 countries are waiting for you'},
+fa:{brand:'موزیک‌لند',nav_home:'خانه',nav_browse:'مرور',nav_countries:'کشورها',nav_world:'بهترین‌های جهان',nav_fusion:'آزمایشگاه فیوژن',nav_library:'کتابخانه من',side_regions:'بر اساس منطقه',side_quick:'کشف سریع',side_playlists:'پلی‌لیست‌های من',no_playlists:'هنوز پلی‌لیستی نداری',new_playlist:'پلی‌لیست جدید',traveler:'مسافر موسیقی',search_ph:'جستجو: آهنگ، هنرمند، کشور…',quick_roulette:'کشور شانسی',quick_shuffle:'پخش شانسی',greet_morning:'صبح بخیر',greet_afternoon:'ظهر بخیر',greet_evening:'عصر بخیر',greet_night:'نصف‌شب، وقت موسیقیه',greet_sub:'آماده‌ای دور دنیا رو با صدا سفر کنی؟',made_for_you:'پیشنهاد برای تو',reco_global:'بالاترین امتیازهای آهنگ‌های جهان همین حالا',reco_personal:'چون این کشورها رو کاوش کردی',jump_countries:'وارد یه کشور شو',top_artists_world:'برترین هنرمندان جهان',see_all:'مشاهده همه',footer:'موزیک‌لند — یه جهان، همه صداها. امتیازها ترکیبی از Spotify، Apple Music، SoundCloud و Bandcamp.',browse_eyebrow:'مرور',browse_title:'صدای موردعلاقه‌ت رو پیدا کن',browse_sub:'موسیقی رو بر اساس حال‌وهوا، ژانر، منطقه، دهه یا پلتفرم کشف کن.',cat_mood:'بر اساس حال‌وهوا',cat_genre:'بر اساس ژانر',cat_region:'بر اساس منطقه',cat_decade:'بر اساس دهه',cat_platform:'بر اساس پلتفرم',back:'بازگشت',play_all:'پخش همه',countries_eyebrow:'کاوش جهان',countries_title:'۳۰ کشور. ۳۰ صدا.',countries_sub:'یه کشور انتخاب کن تا بهترین‌های موسیقی‌ش رو کشف کنی.',search_country_ph:'جستجوی کشور یا ژانر…',reg_all:'همه',reg_asia:'آسیا',reg_europe:'اروپا',reg_americas:'آمریکا',reg_africa:'آفریقا',reg_oceania:'اقیانوسیه',world_eyebrow:'چارت‌ها',world_title:'بهترین‌های جهان',world_sub:'بالاترین امتیازهای هنرمندان و آهنگ‌ها در Spotify، Apple Music، SoundCloud و Bandcamp.',leaderboard:'لیدربورد هنرمندان',chart_global:'۵۰ برتر — جهانی',chart_sub:'بر اساس پلتفرم موردعلاقه‌ت مرتب کن',plat_all:'امتیاز موزیک‌لند',fusion_title:'آزمایشگاه فیوژن',fusion_sub:'دو کشور انتخاب کن و صدایی بساز که قبلاً وجود نداشته!',country_a:'کشور اول',country_b:'کشور دوم',lib_eyebrow:'مجموعه تو',lib_title:'کتابخانه من',pp_level:'سطح',pp_countries:'کشور',pp_liked:'پسندیده',tab_liked:'آهنگ‌های پسندیده',tab_playlists:'پلی‌لیست‌ها',tab_recent:'اخیراً پخش‌شده',tab_following:'دنبال‌شده‌ها',now_playing:'در حال پخش',np_empty:'یه آهنگ انتخاب کن تا اینجا نمایش داده بشه.',p_default_title:'آهنگی در حال پخش نیست',p_default_sub:'یه آهنگ انتخاب کن تا شروع کنی',close:'بستن',roulette_title:'کشور شانسی',roulette_sub:'بذار شانس مقصد بعدیت رو انتخاب کنه.',roulette_go:'سفر به این کشور',create:'ساختن',pl_name_ph:'نام پلی‌لیست جدید…',tab_tracks:'آهنگ‌های برتر',tab_artists:'هنرمندان',tab_dna:'DNA صدا',tab_time:'ماشین زمان',tab_concerts:'کنسرت‌ها',play:'پخش',shuffle:'شانسی',follow:'دنبال کردن',following:'دنبال‌شده',songs:'آهنگ',artists:'هنرمند',countries_w:'کشور',monthly:'شنونده ماهانه',ml_score:'امتیاز موزیک‌لند',capital:'پایتخت',vibe:'وایب',up_next:'آهنگ‌های بعدی',about:'درباره',dna_title:'DNA صدا',time_title:'ماشین زمان',time_sub:'از دهه‌ها عبور کن و تکامل صدای این کشور رو ببین.',era1:'دوران طلایی سنتی',era2:'دوران طلایی پاپ',era3:'دوران دیجیتال',era4:'دوران استریم',in_decade:'در دهه {d}، {c} در اوج {era} بود. نزدیک‌ترین آهنگ‌ها:',concerts_note:'رادار کنسرت موزیک‌لند کنسرت‌های نزدیک تو رو پیدا می‌کنه و قبل از تموم‌شدن بلیت‌ها خبرت می‌کنه.',reminder_set:'🎟️ یادآوری کنسرت تنظیم شد!',liked_songs:'آهنگ‌های پسندیده',your_playlists:'پلی‌لیست‌های تو',no_favs:'هنوز آهنگی رو پسند نکردی. روی قلب هر آهنگ بزن.',no_history:'هنوز چیزی پخش نکردی. آهنگ‌های اخیرت اینجا میان.',no_following:'هنوز کشوری رو دنبال نکردی. تو صفحه هر کشور دکمه دنبال‌کردن هست.',no_playlists_lib:'هنوز پلی‌لیستی نداری. یکی بساز یا روی علامت + کنار هر آهنگ بزن.',songs_count:'{n} آهنگ',shuffle_on:'🔀 شافل روشن شد',shuffle_off:'شافل خاموش شد',repeat_off:'تکرار خاموش',repeat_all:'تکرار همه',repeat_one:'تکرار این آهنگ',toast_fav_add:'❤️ به آهنگ‌های پسندیده اضافه شد +۱۵ XP',toast_fav_rm:'از آهنگ‌های پسندیده حذف شد',toast_stamp:'🎫 مهر کشور تو پاسپورتت زده شد! +۵۰ XP',toast_playing:'▶ در حال پخش: {t} — {a}',toast_pick:'اول یه آهنگ انتخاب کن 🎵',toast_pl_created:'✅ پلی‌لیست «{n}» ساخته شد',toast_pl_added:'✅ به «{n}» اضافه شد',toast_pl_exists:'قبلاً تو این پلی‌لیست هست ℹ️',toast_pl_deleted:'🗑️ پلی‌لیست حذف شد',toast_fusion_saved:'💾 پلی‌لیست فیوژن ذخیره شد!',toast_roulette:'🎡 شانس، {c} رو انتخاب کرد!',fusion_result:'نتیجه آزمایشگاه فیوژن',fusion_mix:'ترکیب «{a}» با «{b}» — صدایی که قبلاً وجود نداشت. تو اختراعش کردی!',fusion_playlist:'پلی‌لیست فیوژن',save_playlist:'💾 ذخیره به‌عنوان پلی‌لیست',pl_header_add:'افزودن به پلی‌لیست',pl_make_first:'هنوز پلی‌لیستی نداری — پایین یکی بساز:',remove_song:'حذف آهنگ',delete_q:'پلی‌لیست «{n}» حذف شود؟',new_pl_title:'پلی‌لیست جدید',add_pl_title:'افزودن به پلی‌لیست',shuffle_play:'پخش شانسی',tracks_word:'آهنگ',search_none:'چیزی پیدا نشد 😕',level_xp:'سطح {l} • {x} XP',story_stats:'پخش: {p} بار • امتیاز موزیک‌لند: {s}',phrase_title:'عبارت موسیقی ',phrase_sub:'این عبارت رو یاد بگیر — اینجوری اهل اون کشور از موسیقی حرف می‌زنن!',typed_mood:'آهنگ',decade_word:'دهه {d}',genre_country_n:'{n} کشور',genre_best:'برترین: {t}',mood_top:'برترین {a} • {n} آهنگ',followers_word:'دنبال‌کننده',globe_pick_sub:'۳۰ کشور منتظرتن'}
+};
+const GENRE_EN = {'پاپ':'Pop','راک':'Rock','الکترونیک':'Electronic','سنتی':'Traditional','هیپ‌هاپ':'Hip-Hop','جاز':'Jazz','فلامنکو':'Flamenco','رجئتون':'Reggaeton','پاپ لاتین':'Latin Pop','کانتری':'Country','R&B':'R&B','ایندie':'Indie','ایندی':'Indie','شانسون':'Chanson','متال صنعتی':'Industrial Metal','راک صنعتی':'Industrial Rock','کراوت‌راک':'Krautrock','تلفیقی':'Fusion','بلوز':'Blues','سنتی/تلفیقی':'Traditional/Fusion','کلاسیک':'Classical','مردمی':'Folk','آفروبیت':'Afrobeat','سامبا':'Samba','تانگو':'Tango','کی‌پاپ':'K-Pop','پاپ کلاسیک':'Classic Pop','پاپ/رپ':'Pop/Rap','پاپ/سول':'Pop/Soul','پاپ/دنس':'Pop/Dance','پاپ/R&B':'Pop/R&B','پاپ آلترناتیو':'Alt Pop','R&B/پاپ':'R&B/Pop','ایندie راک':'Indie Rock','ایندی راک':'Indie Rock','new age':'New Age','نیوایج':'New Age','الکترونیک/هیپ‌هاپ':'Electronic/Hip-Hop','راک/پاپ':'Rock/Pop','پاپ/راک':'Pop/Rock','سول':'Soul','فانک':'Funk','دیسکو':'Disco','هیپ هاپ':'Hip-Hop','رپ':'Rap','هیپ‌هاپ/پاپ':'Hip-Hop/Pop','آلترناتیو':'Alternative','سینث‌پاپ':'Synth-Pop','world':'World','جهانی':'World','بوم‌با':'Boom Bap','ترپ':'Trap','رگی':'Reggae','دنس‌هال':'Dancehall','آمارپیiano':'Amapiano','آفروپاپ':'Afropop','بالاد':'Ballad','عاشقانه':'Romantic','محلی':'Folk','پاپ/فولک':'Pop/Folk','فولک':'Folk','راک آلترناتیو':'Alt Rock','متال':'Metal','هوی متال':'Heavy Metal','پانک':'Punk','بلوز/راک':'Blues Rock'};
+function genreEN(g){ if(GENRE_EN[g]) return GENRE_EN[g]; if(String(g).toLowerCase().includes('indie')||String(g).includes('ایند')) return 'Indie'; return g; }
+const DNA_KEYS = ['energy','dance','acoustic','electronic','traditional','modern'];
+const DNA_LABELS = {en:{energy:'Energy',dance:'Danceability',acoustic:'Acoustic',electronic:'Electronic',traditional:'Traditional',modern:'Modern'},fa:{energy:'⚡ انرژی',dance:'💃 رقص',acoustic:'🎸 آکوستیک',electronic:'🎛️ الکترونیک',traditional:'🏺 سنتی',modern:'🚀 مدرن'}};
+const MOODS = [
+ {id:'energy',en:'High Energy',fa:'پرانرژی',subEn:'Workout & roads',subFa:'تمرین و جاده',g:'linear-gradient(135deg,#f59e0b,#ef4444)'},
+ {id:'dance',en:'Dance Party',fa:'رقص و مهمونی',subEn:'Non-stop moves',subFa:'بی‌وقفه برقص',g:'linear-gradient(135deg,#ec4899,#8b5cf6)'},
+ {id:'acoustic',en:'Acoustic',fa:'آکوستیک و آرام',subEn:'Guitar & soul',subFa:'گیتار و احساس',g:'linear-gradient(135deg,#10b981,#06b6d4)'},
+ {id:'electronic',en:'Electronic',fa:'الکترونیک',subEn:'Future beats',subFa:'بیت‌های آینده',g:'linear-gradient(135deg,#06b6d4,#3b82f6)'},
+ {id:'traditional',en:'Traditional',fa:'سنتی و اصیل',subEn:'Roots & heritage',subFa:'ریشه و هویت',g:'linear-gradient(135deg,#f59e0b,#92400e)'},
+ {id:'modern',en:'Modern Hits',fa:'مدرن و تاپ',subEn:'Now\'s sound',subFa:'صدای نسل امروز',g:'linear-gradient(135deg,#7c3aed,#ec4899)'}
+];
+const REGIONS = [
+ {id:'asia',flag:'🌏',g:'linear-gradient(135deg,#ef4444,#f59e0b)'},
+ {id:'europe',flag:'🏰',g:'linear-gradient(135deg,#3b82f6,#06b6d4)'},
+ {id:'americas',flag:'🗽',g:'linear-gradient(135deg,#8b5cf6,#ec4899)'},
+ {id:'africa',flag:'🦁',g:'linear-gradient(135deg,#16a34a,#84cc16)'},
+ {id:'oceania',flag:'🏝️',g:'linear-gradient(135deg,#0891b2,#14b8a6)'}
+];
+const PLATFORMS = [
+ {id:'sp',name:'Spotify',color:'#1db954',g:'linear-gradient(135deg,#14532d,#1db954)'},
+ {id:'ap',name:'Apple Music',color:'#fa2d48',g:'linear-gradient(135deg,#7f1d1d,#fa2d48)'},
+ {id:'sc',name:'SoundCloud',color:'#ff7700',g:'linear-gradient(135deg,#7c2d12,#ff7700)'},
+ {id:'bc',name:'Bandcamp',color:'#629aa9',g:'linear-gradient(135deg,#164e63,#2dd4bf)'}
+];
 
 // ---------- State ----------
-const load = (k,d)=>{ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } };
+const lang0 = localStorage.getItem('ml_lang') || 'en';
 let state = {
+  lang: (lang0==='fa'||lang0==='en') ? lang0 : 'en',
   view:'home', countryId:null, tab:'tracks', region:'all', libTab:'favs', openPlaylistId:null,
-  favorites: load('ml_favs',[]).map(k=>{ const p=parseKey(k); return keyOf(p.cid,p.title); }),
+  favorites: load('ml_favs',[]).map(normalizeKey),
   visited: load('ml_visited',[]),
   playlists: load('ml_playlists',[]),
-  history: load('ml_history',[]),
-  queue:[], current:null, playing:false, progress:0, timer:null, duration:210,
+  history: load('ml_history',[]).map(normalizeKey),
+  following: load('ml_following',[]),
+  queue:[], baseQueue:[], idx:0, contexts:{},
+  current:null, playing:false, progress:0, timer:null, duration:210, real:false,
+  shuffle:false, repeat:'off', volume: parseFloat(localStorage.getItem('ml_vol')||'0.8'),
   fusionA:'iran', fusionB:'japan', worldPlatform:'all', decade:2020,
   xp: parseInt(localStorage.getItem('ml_xp')||'0'),
   resultsKeys:[], pendingAddKey:null
 };
+function normalizeKey(k){ if(typeof k!=='string') return k; if(k.includes('|')) return k; const i=k.indexOf(':'); return i>-1 ? k.slice(0,i)+'|'+k.slice(i+1) : k; }
+const keyOf = (cid,title)=> cid+'|'+title;
+function parseKey(k){ k=normalizeKey(k); const i=k.indexOf('|'); return {cid:k.slice(0,i), title:k.slice(i+1)}; }
+function getByKey(k){ const {cid,title}=parseKey(k); const c=COUNTRIES.find(x=>x.id===cid); if(!c) return null; const idx=c.tracks.findIndex(t=>t.t===title); if(idx<0) return null; return {t:c.tracks[idx], c, idx}; }
+function cName(c){ return state.lang==='fa' ? c.fa : c.en; }
+function t(k){ return (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k; }
+function tf(k,vars){ let s=t(k); for(const key in (vars||{})) s=s.split('{'+key+'}').join(vars[key]); return s; }
+function genreName(g){ return state.lang==='fa' ? g : genreEN(g); }
+function artistGenre(g){ return String(g).split('/').map(x=>genreName(x.trim())).join(' / '); }
+function dnaLabel(k){ return DNA_LABELS[state.lang][k] || k; }
+function topDNAKey(d){ return Object.entries(d).sort((a,b)=>b[1]-a[1])[0][0]; }
 function save(){
   localStorage.setItem('ml_favs', JSON.stringify(state.favorites));
   localStorage.setItem('ml_visited', JSON.stringify(state.visited));
   localStorage.setItem('ml_playlists', JSON.stringify(state.playlists));
   localStorage.setItem('ml_history', JSON.stringify(state.history));
+  localStorage.setItem('ml_following', JSON.stringify(state.following));
   localStorage.setItem('ml_xp', state.xp);
 }
-function toast(msg){ const t=$('#toast'); if(!t) return; t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+function toast(msg){ const el=$('#toast'); if(!el) return; el.textContent=msg; el.classList.add('show'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('show'),2600); }
 function addXP(n){ state.xp+=n; save(); renderPassport(); }
+function avgScore(c){ return Math.round(c.tracks.reduce((s,x)=>s+mlScore(x.s),0)/c.tracks.length); }
+function platformBar(label,val,color){ return `<span class="score-pill">${label} <span class="mini-bar"><i style="width:${val}%;background:${color}"></i></span> <b>${val}</b></span>`; }
+function parseDur(d){ const p=String(d).split(':').map(Number); return p.length===2 && !isNaN(p[0]) ? p[0]*60+(p[1]||0) : 210; }
+function fmtTime(s){ if(!isFinite(s)||s<0) s=0; return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
 
-// ---------- Catalogue definitions ----------
-const MOODS = [
-  {id:'energy',     icon:'⚡', name:'پرانرژی',      sub:'برای تمرین و جاده',      g:'linear-gradient(135deg,#f59e0b,#ef4444)'},
-  {id:'dance',      icon:'💃', name:'رقص و مهمونی', sub:'بدون توقف برقص',          g:'linear-gradient(135deg,#ec4899,#8b5cf6)'},
-  {id:'acoustic',   icon:'🎸', name:'آکوستیک و آرام',sub:'گیتار و احساس',          g:'linear-gradient(135deg,#10b981,#06b6d4)'},
-  {id:'electronic', icon:'🎛️', name:'الکترونیک',    sub:'بیت‌های آینده',           g:'linear-gradient(135deg,#06b6d4,#3b82f6)'},
-  {id:'traditional',icon:'🏺', name:'سنتی و اصیل',  sub:'ریشه و هویت',             g:'linear-gradient(135deg,#f59e0b,#92400e)'},
-  {id:'modern',     icon:'🚀', name:'مدرن و تاپ',   sub:'صدای نسل امروز',          g:'linear-gradient(135deg,#7c3aed,#ec4899)'},
-];
-const REGIONS = [
-  {id:'asia',     icon:'🌏', name:'آسیا',       g:'linear-gradient(135deg,#ef4444,#f59e0b)'},
-  {id:'europe',   icon:'🏰', name:'اروپا',      g:'linear-gradient(135deg,#3b82f6,#06b6d4)'},
-  {id:'americas', icon:'🗽', name:'آمریکا',     g:'linear-gradient(135deg,#8b5cf6,#ec4899)'},
-  {id:'africa',   icon:'🦁', name:'آفریقا',     g:'linear-gradient(135deg,#10b981,#84cc16)'},
-  {id:'oceania',  icon:'🏝️', name:'اقیانوسیه',  g:'linear-gradient(135deg,#06b6d4,#14b8a6)'},
-];
-const PLATFORMS = [
-  {id:'sp', name:'Spotify',     icon:'🟢', color:'#1db954', g:'linear-gradient(135deg,#14532d,#1db954)'},
-  {id:'ap', name:'Apple Music', icon:'🍎', color:'#fa2d48', g:'linear-gradient(135deg,#7f1d1d,#fa2d48)'},
-  {id:'sc', name:'SoundCloud',  icon:'🟠', color:'#ff7700', g:'linear-gradient(135deg,#7c2d12,#ff7700)'},
-  {id:'bc', name:'Bandcamp',    icon:'🎧', color:'#629aa9', g:'linear-gradient(135deg,#164e63,#629aa9)'},
-];
-const GENRE_ICONS = {'پاپ':'🎤','راک':'🎸','الکترونیک':'🎛️','سنتی':'🎻','هیپ‌هاپ':'🎙️','جاز':'🎷','فلامنکو':'💃','رجئتون':'🔥','پاپ لاتین':'🌶️','کانتری':'🤠','R&B':'🎵','ایندie':'🌿','شانسون':'🗼','متال صنعتی':'🤘','کراوت‌راک':'🌀','تلفیقی':'🌈','راک صنعتی':'🏭','بلوز':'🎩','سول':'✨','کلاسیک':'🎼','مردمی':'🎪','آفروبیت':'🥁','سامبا':'🎉','تانگو':'🌹','کی‌پاپ':'💜'};
+// ---------- Media (artwork + preview via iTunes) ----------
+let mediaCache = load('ml_media_v3', {});
+let mediaPersistTimer=null;
+function persistMedia(){ clearTimeout(mediaPersistTimer); mediaPersistTimer=setTimeout(()=>{ try{ const ks=Object.keys(mediaCache); if(ks.length>600) ks.slice(0,ks.length-600).forEach(k=>delete mediaCache[k]); localStorage.setItem('ml_media_v3', JSON.stringify(mediaCache)); }catch(e){} },400); }
+const mediaPending=new Set(); const mediaQueue=[]; let mediaRunning=0;
+let artObserver=null;
+if(typeof IntersectionObserver!=='undefined'){
+  artObserver=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ enqueueMedia(e.target.dataset.k); artObserver.unobserve(e.target); } }); },{rootMargin:'320px'});
+}
+function bindArts(scope){
+  (scope||document).querySelectorAll('.art[data-k]:not([data-obs])').forEach(el=>{
+    el.dataset.obs='1'; const k=el.dataset.k; if(!k) return;
+    applyArtToEl(el,k);
+    if(mediaCache[k] && mediaCache[k].done) return;
+    if(artObserver) artObserver.observe(el); else enqueueMedia(k);
+  });
+}
+function applyArtToEl(el,k){
+  const m=mediaCache[k]; if(!m) return;
+  if(m.art){ let img=el.querySelector('img.art-img'); if(!img){ img=document.createElement('img'); img.className='art-img'; img.alt=''; el.appendChild(img);} if(img.getAttribute('src')!==m.art) img.src=m.art; el.classList.add('loaded'); }
+}
+function applyArt(k){ $$(`.art[data-k="${selEsc(k)}"]`).forEach(el=>applyArtToEl(el,k)); }
+function enqueueMedia(key){
+  if(!key || (mediaCache[key]&&mediaCache[key].done)) { applyArt(key); return; }
+  if(mediaPending.has(key)) return;
+  mediaPending.add(key); mediaQueue.unshift(key); pumpMedia();
+}
+function pumpMedia(){ while(mediaRunning<5 && mediaQueue.length){ const k=mediaQueue.shift(); mediaRunning++; fetchMedia(k).then(()=>{ mediaRunning--; mediaPending.delete(k); pumpMedia(); }); } }
+async function fetchMedia(key){
+  const g=getByKey(key); if(!g){ mediaCache[key]={done:true}; return; }
+  if(typeof fetch!=='function'){ mediaCache[key]={done:true}; persistMedia(); return; }
+  const term=(g.t.a+' '+g.t.t).replace(/\s*(ft\.|feat\.|featuring).*$/i,'');
+  try{
+    const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&entity=song&limit=1');
+    const j=await r.json(); const it=j && j.results && j.results[0];
+    mediaCache[key]={ done:true, art: it&&it.artworkUrl100?it.artworkUrl100.replace('100x100bb','600x600bb'):null, preview: it&&it.previewUrl?it.previewUrl:null };
+  }catch(e){ mediaCache[key]={done:true}; }
+  persistMedia(); applyArt(key);
+  if(state.current && state.current.key===key) onMediaForCurrent(key);
+}
+function artHTML(key,g,sizeCls){
+  const h=hashHue(g.t.t), m=mediaCache[key];
+  const letter=esc((g.t.a||'?').trim().charAt(0).toUpperCase()||'?');
+  return `<div class="art ${sizeCls||''} ${m&&m.art?'loaded':''}" data-k="${esc(key)}"><span class="art-fallback" style="background:linear-gradient(135deg,hsl(${h},64%,44%),hsl(${(h+55)%360},70%,28%))"><span class="art-letter">${letter}</span></span>${m&&m.art?`<img class="art-img" src="${m.art}" alt="" loading="lazy">`:''}</div>`;
+}
+function avatarHTML(name,cls){
+  const h=hashHue(name);
+  return `<div class="${cls||'avatar-md'}" style="background:linear-gradient(135deg,hsl(${h},65%,48%),hsl(${(h+60)%360},70%,38%))">${esc((name||'?').trim().charAt(0).toUpperCase())}</div>`;
+}
 
-// ---------- Navigation ----------
-function showView(v){
+// ---------- Audio engine ----------
+let audio=null;
+try{ audio = typeof Audio!=='undefined' ? new Audio() : null; }catch(e){ audio=null; }
+if(audio){
+  audio.preload='none';
+  try{ audio.volume = isNaN(state.volume)?0.8:Math.min(1,Math.max(0,state.volume)); }catch(e){}
+  audio.addEventListener('playing', ()=>{ state.real=true; updatePlayerUI(); });
+  audio.addEventListener('timeupdate', ()=>{ if(state.real && audio.duration){ state.progress=audio.currentTime; paintProgress(); } });
+  audio.addEventListener('loadedmetadata', ()=>{ if(state.real) updatePlayerUI(); });
+  audio.addEventListener('ended', ()=>{ if(state.current) onTrackEnded(); });
+  audio.addEventListener('error', ()=>{ if(state.real){ state.real=false; if(state.playing) startTimer(); } });
+}
+function loadReal(key,fromStart){
+  const m=mediaCache[key]; if(!audio || !m || !m.preview) return false;
+  try{
+    if(audio.dataset.key!==key){ audio.src=m.preview; audio.dataset.key=key; }
+    if(fromStart) audio.currentTime=0;
+    const pr=audio.play(); if(pr && pr.catch) pr.catch(()=>{ state.real=false; });
+    return true;
+  }catch(e){ return false; }
+}
+function onMediaForCurrent(key){
+  if(!state.playing || state.real) return;
+  if(state.progress<=12) loadReal(key,true);
+}
+function startTimer(){
+  clearInterval(state.timer);
+  state.timer=setInterval(()=>{
+    if(!state.playing || state.real) return;
+    state.progress+=1;
+    if(state.progress>=state.duration){ state.progress=state.duration; paintProgress(); onTrackEnded(); return; }
+    paintProgress();
+  },1000);
+}
+function onTrackEnded(){
+  if(!state.current) return;
+  if(state.repeat==='one'){ restartCurrent(); return; }
+  advance(1,true);
+}
+function restartCurrent(){
+  state.progress=0;
+  if(state.real && audio){ try{ audio.currentTime=0; const pr=audio.play(); if(pr&&pr.catch)pr.catch(()=>{}); }catch(e){} }
+  else if(audio){ try{ audio.pause(); }catch(e){} }
+  state.playing=true; updatePlayerUI(); paintProgress(); startTimer();
+}
+
+// ---------- Navigation (with history) ----------
+let histStack=[], histIdx=-1;
+function showView(v,push=true){
   state.view=v;
   $$('.view').forEach(el=>el.classList.remove('active'));
   const el=$('#view-'+v); if(el) el.classList.add('active');
   const map={country:'countries',results:'browse'};
-  const navKey = map[v]||v;
+  const navKey=map[v]||v;
   $$('.side-nav button[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===navKey));
   window.scrollTo({top:0,behavior:'smooth'});
   toggleSidebar(false);
+  if(push){ histStack=histStack.slice(0,histIdx+1); histStack.push(v); histIdx=histStack.length-1; }
   if(v==='world') renderWorld();
   if(v==='library') renderLibrary();
   if(v==='fusion') renderFusion();
   if(v==='browse') renderBrowse();
 }
 $$('.side-nav button[data-view]').forEach(b=> b.addEventListener('click', ()=> showView(b.dataset.view)));
+function goBack(){ if(histIdx>0){ histIdx--; showView(histStack[histIdx],false); } else showView('home',false); }
+function goFwd(){ if(histIdx<histStack.length-1){ histIdx++; showView(histStack[histIdx],false); } }
 function toggleSidebar(open){
   const s=$('#sidebar'), b=$('#side-backdrop'); if(!s) return;
-  s.classList.toggle('open', !!open);
-  if(b) b.classList.toggle('open', !!open);
+  s.classList.toggle('open', !!open); if(b) b.classList.toggle('open', !!open);
 }
 function openRegion(r){
   state.region=r;
-  $$('.chip[data-region]').forEach(x=>x.classList.toggle('active', x.dataset.region===r));
+  $$('#region-filters .chip').forEach(x=>x.classList.toggle('active', x.dataset.region===r));
   renderCountries(); showView('countries');
 }
 
-// ---------- Track row (shared) ----------
-function trackRow(t,c,i){
-  const sc=mlScore(t.s), key=keyOf(c.id,t.t);
+// ---------- Language ----------
+function applyI18n(){
+  document.documentElement.lang=state.lang;
+  document.documentElement.dir = state.lang==='fa' ? 'rtl' : 'ltr';
+  $$('[data-i18n]').forEach(el=>{ if(el.id==='p-title'||el.id==='p-artist'){ if(state.current) return; } el.textContent=t(el.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach(el=>{ el.placeholder=t(el.dataset.i18nPh); });
+  const ll=$('#lang-label'); if(ll) ll.textContent = state.lang==='en' ? 'فارسی' : 'EN';
+  document.title = state.lang==='fa' ? 'موزیک‌لند | کشف موسیقی جهان' : 'MusicLand — Discover the World\'s Music';
+}
+function toggleLang(){
+  state.lang = state.lang==='en' ? 'fa' : 'en';
+  localStorage.setItem('ml_lang', state.lang);
+  applyI18n(); renderAll();
+  toast(state.lang==='fa' ? '🌐 زبان: فارسی' : '🌐 Language: English');
+}
+function renderAll(){
+  renderHome(); renderBrowse(); renderCountries(); renderSidePlaylists(); renderPassport(); renderLibrary(); renderFusion();
+  if(state.view==='world') renderWorld();
+  if(state.view==='country') renderCountryDetail();
+  if(state.view==='results' && state.resultsKeys.length){
+    $('#results-list').innerHTML=rowsForKeys(state.resultsKeys); bindArts();
+  }
+  if(state.view==='countries') renderCountries();
+  renderNP(); updatePlayerUI(); bindArts();
+}
+
+// ---------- Shared rows ----------
+function trackRow(t,c,i,opts){
+  opts=opts||{};
+  const key=keyOf(c.id,t.t), sc=mlScore(t.s);
   const isFav=state.favorites.includes(key);
   const isCur=state.current && state.current.key===key;
+  const g={t,c};
   return `<div class="track ${isCur?'playing':''}" data-trackkey="${esc(key)}">
-    <button class="play-btn" onclick="playKey('${enc(key)}')" title="پخش">${isCur&&state.playing?'⏸':'▶'}</button>
-    <div class="cover" style="${coverStyle(t.t)}">${c.flag}</div>
-    <div class="track-info"><b>${esc(t.t)}</b><span>${esc(t.a)} • ${esc(c.fa)} • ${t.al} • ${t.y} • ${t.d}</span></div>
+    ${opts.rank!=null?`<span class="rank ${opts.rank<=3?'top':''}">${opts.rank}</span>`:`<span class="t-eq"><i></i><i></i><i></i><i></i></span>`}
+    <button class="t-play" onclick="playKey('${enc(key)}'${opts.ctx?`, '${opts.ctx}'`:''})" aria-label="Play">${icon(isCur&&state.playing?'pause':'play','sm')}</button>
+    ${artHTML(key,g)}
+    <div class="track-info"><b>${esc(t.t)}</b><span>${esc(t.a)} • ${esc(cName(c))}</span></div>
+    <span class="track-album">${esc(t.al)}</span>
     <div class="scores">${platformBar('Spotify',t.s.sp,'#1db954')}${platformBar('Apple',t.s.ap,'#fa2d48')}${platformBar('SoundCloud',t.s.sc,'#ff7700')}${platformBar('Bandcamp',t.s.bc,'#629aa9')}</div>
-    <span class="track-plays">▶ ${t.p}</span>
-    <span class="ml-badge" title="امتیاز موزیک‌لند">${sc}</span>
-    <button class="mini-btn ${isFav?'liked':''}" data-favkey="${esc(key)}" onclick="toggleFavKey('${enc(key)}')" title="علاقه‌مندی">${isFav?'❤️':'🤍'}</button>
-    <button class="mini-btn" onclick="addToPlaylistFlow('${enc(key)}')" title="افزودن به پلی‌لیست">➕</button>
-    <button class="mini-btn" onclick="showStory('${enc(key)}')" title="داستان آهنگ">📖</button>
+    <span class="track-dur">${t.d}</span>
+    <span class="ml-badge" title="${I18N[state.lang].ml_score}">${sc}</span>
+    <div class="row-actions">
+      <button class="act-btn ${isFav?'liked':''}" data-favkey="${esc(key)}" onclick="toggleFavKey('${enc(key)}')" aria-label="Like">${icon('heart')}</button>
+      <button class="act-btn" onclick="addToPlaylistFlow('${enc(key)}')" aria-label="Add">${icon('plus')}</button>
+      ${opts.removePl?`<button class="act-btn" style="opacity:1" onclick="removeFromPlaylist('${opts.removePl}','${enc(key)}')" aria-label="Remove">${icon('x')}</button>`:''}
+      <button class="act-btn" onclick="showStory('${enc(key)}')" aria-label="Story">${icon('book')}</button>
+    </div>
   </div>`;
 }
-function rowFor(enriched){ const c=enriched.country; const t=c.tracks.find(x=>x.t===enriched.t); return trackRow(t,c,c.tracks.indexOf(t)); }
-function rowsFor(list){ return list.map(rowFor).join('') || `<div class="empty">چیزی پیدا نشد 😕</div>`; }
+function rowFor(enriched,opts){ const c=enriched.country; const tr=c.tracks.find(x=>x.t===enriched.t); return trackRow(tr,c,c.tracks.indexOf(tr),opts); }
+function rowsFor(list,opts){ return list.length ? list.map((x,i)=>rowFor(x,opts&&opts.rank?{...opts,rank:i+1}:opts)).join('') : `<div class="empty">${t('search_none')}</div>`; }
+function rowsForKeys(keys){
+  const items=keys.map(getByKey).filter(Boolean);
+  return items.length ? items.map(({t:tr,c,idx})=>trackRow(tr,c,idx)).join('') : `<div class="empty">${t('search_none')}</div>`;
+}
+function trendHTML(key){
+  const h=hashHue(key); const kind=h%3;
+  if(kind===0) return `<span class="trend up">▲ ${h%9+1}</span>`;
+  if(kind===1) return `<span class="trend down">▼ ${h%7+1}</span>`;
+  return `<span class="trend new">● NEW</span>`;
+}
 
 // ---------- HOME ----------
+function greeting(){
+  const h=new Date().getHours();
+  if(h<5) return t('greet_night'); if(h<12) return t('greet_morning'); if(h<17) return t('greet_afternoon'); return t('greet_evening');
+}
+function moodTracks(id,n){
+  return allTracks().filter(x=>x.country.dna[id]>=65).sort((a,b)=> b.country.dna[id]-a.country.dna[id] || b.score-a.score).slice(0,n||25);
+}
 function renderHome(){
-  $('#home-moods').innerHTML = MOODS.map(m=>`
-    <div class="mood-card" onclick="openMood('${m.id}')">
-      <span class="mi">${m.icon}</span><b>${m.name}</b><span>${m.sub}</span>
-    </div>`).join('');
+  const gr=$('#home-greeting'); if(gr) gr.textContent=greeting();
+  const gs=$('#home-greet-sub'); if(gs) gs.textContent=t('greet_sub');
+  $('#home-moods').innerHTML=MOODS.map(m=>{
+    const top=moodTracks(m.id,1)[0];
+    const key=top?keyOf(top.country.id,top.t):'';
+    const name=state.lang==='fa'?m.fa:m.en, sub=state.lang==='fa'?m.subFa:m.subEn;
+    return `<button class="quick-tile" onclick="openMood('${m.id}')">
+      ${top?artHTML(key,{t:top,country:top.country,t:top}):''}
+      <b>${name}</b>
+      <span class="qt-play" onclick="event.stopPropagation();playMoodTop('${m.id}')">${icon('play','sm')}</span>
+    </button>`;
+  }).join('');
   let pool=allTracks();
-  if(state.visited.length){ const p=pool.filter(t=>state.visited.includes(t.country.id)); if(p.length>=4) pool=p; }
-  pool=[...pool].sort((a,b)=>b.score-a.score).slice(0,7);
-  $('#reco-sub').textContent = state.visited.length ? 'بر اساس کشورهایی که بازدید کردی' : 'بر اساس بهترین‌های جهان';
-  $('#home-reco').innerHTML = rowsFor(pool);
+  let personal=false;
+  if(state.visited.length){ const p=pool.filter(x=>state.visited.includes(x.country.id)); if(p.length>=4){ pool=p; personal=true; } }
+  pool=[...pool].sort((a,b)=>b.score-a.score).slice(0,10);
+  state.contexts['made']=pool.map(x=>keyOf(x.country.id,x.t));
+  const sub=$('#reco-sub'); if(sub) sub.textContent=personal?t('reco_personal'):t('reco_global');
+  $('#rail-made').innerHTML=pool.map(x=>{
+    const key=keyOf(x.country.id,x.t);
+    const isCur=state.current&&state.current.key===key;
+    return `<article class="cover-card ${isCur?'is-playing':''}" data-trackkey="${esc(key)}" onclick="playKey('${enc(key)}','made')">
+      <div style="position:relative">${artHTML(key,{t:x,c:x.country})}
+      <button class="card-play" aria-label="Play">${icon(isCur&&state.playing?'pause':'play')}</button></div>
+      <div class="cover-meta"><b>${esc(x.t)}</b><span>${esc(x.a)} • ${esc(cName(x.country))} ${x.country.flag}</span></div>
+    </article>`;
+  }).join('');
   const feat=[...COUNTRIES].sort((a,b)=>avgScore(b)-avgScore(a)).slice(0,6);
-  $('#home-countries').innerHTML = feat.map(countryCard).join('');
+  $('#home-countries').innerHTML=feat.map(countryCard).join('');
   const top=allArtists().slice(0,5);
-  $('#home-top-artists').innerHTML = top.map((a,i)=>`
+  $('#home-top-artists').innerHTML=top.map((a,i)=>`
     <div class="leader-row" onclick="openCountry('${a.country.id}')">
       <span class="rank ${i<3?'top':''}">${i+1}</span>
-      <div class="avatar" style="${coverStyle(a.n)}">${esc(a.n[0])}</div>
-      <div class="info"><b>${esc(a.n)} ${a.country.flag}</b><span>${esc(a.g)} • ${a.country.fa} • ${a.l} شنونده ماهانه</span></div>
+      ${avatarHTML(a.n)}
+      <div class="info"><b>${esc(a.n)} ${a.country.flag}</b><span>${esc(artistGenre(a.g))} • ${esc(cName(a.country))} • ${a.l} ${t('monthly')}</span></div>
       <span class="ml-badge">${a.s}</span>
     </div>`).join('');
+  bindArts();
+}
+function playMoodTop(id){
+  const top=moodTracks(id,25);
+  state.contexts['mood:'+id]=top.map(x=>keyOf(x.country.id,x.t));
+  if(top.length) playKey(enc(keyOf(top[0].country.id,top[0].t)),'mood:'+id);
 }
 
 // ---------- BROWSE ----------
-function genreCounts(){
-  const map={};
-  COUNTRIES.forEach(c=> c.genres.forEach(g=>{ map[g]=(map[g]||0)+1; }));
-  return Object.entries(map).sort((a,b)=>b[1]-a[1]);
-}
-function decadeList(){
-  const years=allTracks().map(t=>t.y);
-  const min=Math.floor(Math.min(...years)/10)*10, max=Math.floor(Math.max(...years)/10)*10;
-  const out=[]; for(let d=min;d<=max;d+=10) out.push(d);
-  return out;
-}
+function genreCounts(){ const m={}; COUNTRIES.forEach(c=>c.genres.forEach(g=>{ m[g]=(m[g]||0)+1; })); return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+function decadeList(){ const ys=allTracks().map(x=>x.y); const mn=Math.floor(Math.min(...ys)/10)*10, mx=Math.floor(Math.max(...ys)/10)*10; const o=[]; for(let d=mn;d<=mx;d+=10) o.push(d); return o; }
+function tileArt(key,enriched){ return artHTML(key,{t:enriched,c:enriched.country}); }
 function renderBrowse(){
-  $('#browse-moods').innerHTML = MOODS.map(m=>{
-    const n=allTracks().filter(t=>t.country.dna[m.id]>=70).length;
-    return `<div class="cat-card" style="background:${m.g}" onclick="openMood('${m.id}')"><span class="ci">${m.icon}</span><b>${m.name}</b><span>${m.sub} • ${n} آهنگ</span></div>`;
+  $('#browse-moods').innerHTML=MOODS.map(m=>{
+    const top=moodTracks(m.id,3); const first=top[0];
+    const name=state.lang==='fa'?m.fa:m.en, sub=state.lang==='fa'?m.subFa:m.subEn;
+    return `<div class="cat-tile" style="background:${m.g}" onclick="openMood('${m.id}')">${first?`<span class="ci">${tileArt(keyOf(first.country.id,first.t),first)}</span>`:''}<b>${name}</b><span>${sub} • ${moodTracks(m.id,99).length} ${t('songs')}</span></div>`;
   }).join('');
   const gc=genreCounts().slice(0,12);
-  $('#browse-genres').innerHTML = gc.map(([g,n])=>`
-    <div class="cat-card" style="background:linear-gradient(135deg,#1e1b4b,#312e81)" onclick="openGenre('${esc(g)}')"><span class="ci">${GENRE_ICONS[g]||'🎶'}</span><b>${esc(g)}</b><span>${n} کشور</span></div>`).join('');
-  $('#browse-regions').innerHTML = REGIONS.map(r=>{
-    const n=COUNTRIES.filter(c=>c.region===r.id).length;
-    return `<div class="cat-card" style="background:${r.g}" onclick="openRegion('${r.id}')"><span class="ci">${r.icon}</span><b>${r.name}</b><span>${n} کشور</span></div>`;
+  $('#browse-genres').innerHTML=gc.map(([g,n])=>{
+    const top=allTracks().filter(x=>x.country.genres.includes(g)).sort((a,b)=>b.score-a.score)[0];
+    const tricky=esc(g).replace(/'/g,'%27');
+    return `<div class="cat-tile" style="background:linear-gradient(135deg,#1e1b4b,#312e81)" onclick="openGenre('${tricky}')">${top?`<span class="ci">${tileArt(keyOf(top.country.id,top.t),top)}</span>`:''}<b>${esc(genreName(g))}</b><span>${tf('genre_country_n',{n})}</span></div>`;
   }).join('');
-  $('#browse-decades').innerHTML = decadeList().map(d=>{
-    const n=allTracks().filter(t=>t.y>=d&&t.y<d+10).length;
-    return `<div class="cat-card" style="background:linear-gradient(135deg,#292524,#44403c)" onclick="openDecade(${d})"><span class="ci">📻</span><b>دهه ${d}</b><span>${d}s • ${n} آهنگ</span></div>`;
+  $('#browse-regions').innerHTML=REGIONS.map(r=>{
+    const rn=t('reg_'+r.id); const n=COUNTRIES.filter(c=>c.region===r.id).length;
+    const top=allTracks().filter(x=>x.country.region===r.id).sort((a,b)=>b.score-a.score)[0];
+    return `<div class="cat-tile" style="background:${r.g}" onclick="openRegion('${r.id}')">${top?`<span class="ci">${tileArt(keyOf(top.country.id,top.t),top)}</span>`:''}<b>${r.flag} ${rn}</b><span>${n} ${t('countries_w')}</span></div>`;
   }).join('');
-  $('#browse-platforms').innerHTML = PLATFORMS.map(p=>{
+  $('#browse-decades').innerHTML=decadeList().map(d=>{
+    const n=allTracks().filter(x=>x.y>=d&&x.y<d+10).length;
+    const top=allTracks().filter(x=>x.y>=d&&x.y<d+10).sort((a,b)=>b.score-a.score)[0];
+    return `<div class="cat-tile" style="background:linear-gradient(135deg,#292524,#57534e)" onclick="openDecade(${d})">${top?`<span class="ci">${tileArt(keyOf(top.country.id,top.t),top)}</span>`:''}<b>${tf('decade_word',{d})}</b><span>${d}s • ${n} ${t('songs')}</span></div>`;
+  }).join('');
+  $('#browse-platforms').innerHTML=PLATFORMS.map(p=>{
     const top=[...allTracks()].sort((a,b)=>b.s[p.id]-a.s[p.id])[0];
-    return `<div class="cat-card" style="background:${p.g}" onclick="openPlatform('${p.id}')"><span class="ci">${p.icon}</span><b>${p.name}</b><span>بهترین: ${esc(top.t)}</span></div>`;
+    return `<div class="cat-tile" style="background:${p.g}" onclick="openPlatform('${p.id}')">${top?`<span class="ci">${tileArt(keyOf(top.country.id,top.t),top)}</span>`:''}<b>${p.name}</b><span>${tf('genre_best',{t:top.t})}</span></div>`;
   }).join('');
+  bindArts();
 }
-function openResults(title, sub, tracks){
-  state.resultsKeys = tracks.map(t=>keyOf(t.country.id,t.t));
+function openResults(title,sub,tracks,ctxName){
+  state.resultsKeys=tracks.map(x=>keyOf(x.country.id,x.t));
+  state.contexts[ctxName||'results']=[...state.resultsKeys];
   $('#results-title').textContent=title;
   $('#results-sub').textContent=sub;
-  $('#results-list').innerHTML = rowsFor(tracks);
-  showView('results');
+  $('#results-list').innerHTML=rowsFor(tracks,{ctx:ctxName||'results'});
+  showView('results'); bindArts();
 }
 function openMood(id){
   const m=MOODS.find(x=>x.id===id);
-  const tracks=allTracks().filter(t=>t.country.dna[id]>=65)
-    .sort((a,b)=> b.country.dna[id]-a.country.dna[id] || b.score-a.score).slice(0,25);
-  openResults(`${m.icon} ${m.name}`, `${m.sub} • ${tracks.length} آهنگ منتخب موزیک‌لند`, tracks);
+  const tracks=moodTracks(id,25);
+  const name=state.lang==='fa'?m.fa:m.en, sub=state.lang==='fa'?m.subFa:m.subEn;
+  openResults(name, sub+' • '+tracks.length+' '+t('songs'), tracks, 'mood:'+id);
 }
-function openGenre(g){
-  const tracks=allTracks().filter(t=>t.country.genres.includes(g)).sort((a,b)=>b.score-a.score).slice(0,25);
-  openResults(`${GENRE_ICONS[g]||'🎶'} ${g}`, `بهترین‌های ژانر ${g} از کشورهای مختلف`, tracks);
+function openGenre(encG){
+  const g=dec(encG);
+  const tracks=allTracks().filter(x=>x.country.genres.includes(g)).sort((a,b)=>b.score-a.score).slice(0,25);
+  openResults(genreName(g), genreName(g)+' • '+tracks.length+' '+t('songs'), tracks, 'genre');
 }
 function openDecade(d){
-  const tracks=allTracks().filter(t=>t.y>=d&&t.y<d+10).sort((a,b)=>b.score-a.score).slice(0,25);
-  openResults(`📻 دهه ${d}`, `شاهکارهای سال‌های ${d} تا ${d+9}`, tracks);
+  const tracks=allTracks().filter(x=>x.y>=d&&x.y<d+10).sort((a,b)=>b.score-a.score).slice(0,25);
+  openResults(tf('decade_word',{d}), d+'–'+(d+9)+' • '+tracks.length+' '+t('songs'), tracks, 'decade');
 }
 function openPlatform(pid){
   const p=PLATFORMS.find(x=>x.id===pid);
   const tracks=[...allTracks()].sort((a,b)=>b.s[pid]-a.s[pid]).slice(0,25);
-  openResults(`${p.icon} برترین‌های ${p.name}`, `مرتب‌شده بر اساس امتیاز ${p.name}`, tracks);
+  openResults(p.name, t('chart_sub')+' • '+p.name, tracks, 'platform');
 }
-$('#results-playall').addEventListener('click', ()=>{
-  if(state.resultsKeys.length) playKey(state.resultsKeys[0], state.resultsKeys);
-});
+$('#results-playall').addEventListener('click', ()=>{ if(state.resultsKeys.length) playKey(enc(state.resultsKeys[0]),'results'); });
 
 // ---------- COUNTRIES ----------
 function countryCard(c){
   return `<article class="country-card" onclick="openCountry('${c.id}')">
-    <div class="cc-top" style="background:linear-gradient(135deg,${c.c1},${c.c2})">
-      <span style="position:relative;z-index:1">${c.flag}</span>
-      <span class="cc-score">⭐ ${avgScore(c)}</span>
-    </div>
+    <div class="cc-top" style="background:linear-gradient(135deg,${c.c1},${c.c2})"><span class="flag">${c.flag}</span><span class="cc-score">★ ${avgScore(c)}</span></div>
     <div class="cc-body">
-      <h3>${c.fa}</h3><div class="en">${c.en.toUpperCase()} • ${c.capital}</div>
-      <div class="genres">${c.genres.slice(0,3).map(g=>`<span class="genre">${esc(g)}</span>`).join('')}</div>
-      <div class="cc-meta"><span>🎵 ${c.tracks.length} آهنگ</span><span>🎤 ${c.artists.length} هنرمند</span><span>⚡ ${c.dna.energy}</span></div>
-      <button class="cc-btn">ورود به کشور ←</button>
+      <h3>${esc(cName(c))}</h3><div class="en">${state.lang==='fa'?c.en.toUpperCase():c.fa}</div>
+      <div class="genres">${c.genres.slice(0,3).map(g=>`<span class="genre">${esc(genreName(g))}</span>`).join('')}</div>
+      <div class="cc-meta"><span>${icon('note','xs')} ${c.tracks.length} ${t('songs')}</span><span>${c.artists.length} ${t('artists')}</span><span>⚡ ${c.dna.energy}</span></div>
+      <button class="cc-btn">${state.lang==='fa'?'ورود به کشور ←':'Enter Country →'}</button>
     </div></article>`;
 }
 function renderCountries(){
   const q=($('#country-search')?.value||'').trim().toLowerCase();
   let list=COUNTRIES.filter(c=> state.region==='all' || c.region===state.region);
-  if(q) list=list.filter(c=> c.fa.includes(q)||c.en.toLowerCase().includes(q)||c.genres.some(g=>g.toLowerCase().includes(q)));
-  $('#countries-grid').innerHTML = list.length ? list.map(countryCard).join('') : `<div class="empty">کشوری پیدا نشد 😕<br>یه کلمه دیگه امتحان کن</div>`;
+  if(q) list=list.filter(c=> c.fa.includes(q)||c.en.toLowerCase().includes(q)||c.genres.some(g=>g.toLowerCase().includes(q)||genreEN(g).toLowerCase().includes(q)));
+  $('#countries-grid').innerHTML=list.length?list.map(countryCard).join(''):`<div class="empty">${t('search_none')}</div>`;
 }
-$$('.chip[data-region]').forEach(ch=> ch.addEventListener('click', ()=>{
-  $$('.chip[data-region]').forEach(x=>x.classList.remove('active')); ch.classList.add('active');
+$$('#region-filters .chip').forEach(ch=> ch.addEventListener('click', ()=>{
+  $$('#region-filters .chip').forEach(x=>x.classList.remove('active')); ch.classList.add('active');
   state.region=ch.dataset.region; renderCountries();
 }));
 
 // ---------- COUNTRY DETAIL ----------
+function countryDesc(c){
+  if(state.lang==='fa') return c.desc;
+  const top=topDNAKey(c.dna), second=Object.entries(c.dna).sort((a,b)=>b[1]-a[1])[1][0];
+  const gs=c.genres.slice(0,3).map(genreEN).join(', ');
+  const vib = c.dna.dance>=78?'dancefloor-ready':c.dna.electronic>=78?'futuristic':c.dna.traditional>=75?'deeply rooted in heritage':c.dna.acoustic>=75?'intimate and acoustic':'genre-blending';
+  return `The sound of ${c.en}: ${gs}. DNA-wise it's ${dnaLabel(top).toLowerCase()} (${c.dna[top]}) with strong ${dnaLabel(second).toLowerCase()} (${c.dna[second]}) — a ${vib} character.`;
+}
+function countryVibe(c){
+  if(state.lang==='fa') return c.vibe;
+  return c.dna.dance>=78?'Dancefloor-ready':c.dna.electronic>=78?'Futuristic':c.dna.traditional>=75?'Deep heritage':c.dna.acoustic>=75?'Intimate':c.dna.energy>=85?'Explosive':'Genre-blending';
+}
 function openCountry(id){
   state.countryId=id; state.tab='tracks';
-  if(!state.visited.includes(id)){ state.visited.push(id); addXP(50); toast('🎫 مهر کشور در پاسپورتت زده شد! +۵۰ XP'); }
-  save(); renderCountryDetail(); renderHome(); showView('country');
+  if(!state.visited.includes(id)){ state.visited.push(id); addXP(50); save(); toast(t('toast_stamp')); }
+  renderCountryDetail(); showView('country');
+}
+function setTab(tab){ state.tab=tab; renderCountryDetail(); }
+function toggleFollow(id){
+  if(state.following.includes(id)){ state.following=state.following.filter(x=>x!==id); }
+  else { state.following.push(id); addXP(20); }
+  save(); renderCountryDetail();
+  if(state.view==='library') renderLibrary();
+}
+function playCountry(id,shuffleIt){
+  const c=COUNTRIES.find(x=>x.id===id); if(!c) return;
+  const keys=c.tracks.map(x=>keyOf(c.id,x.t));
+  state.contexts['country:'+id]=keys;
+  if(shuffleIt && !state.shuffle){ state.shuffle=true; syncShuffleBtn(); }
+  playKey(enc(keys[0]),'country:'+id);
 }
 function renderCountryDetail(){
   const c=COUNTRIES.find(x=>x.id===state.countryId); if(!c) return;
-  const tabs=[['tracks','🎵 آهنگ‌های برتر'],['artists','🎤 هنرمندان'],['dna','🧬 DNA صدا'],['time','⏳ ماشین زمان'],['concerts','🎟️ کنسرت‌ها']];
+  const following=state.following.includes(c.id);
+  const tabs=[['tracks',t('tab_tracks'),'note'],['artists',t('tab_artists'),'heart'],['dna',t('tab_dna'),'compass'],['time',t('tab_time'),'history'],['concerts',t('tab_concerts'),'pin']];
+  // fix icons: use proper per tab
+  const tabIcons={tracks:'note',artists:'library',dna:'compass',time:'history',concerts:'pin'};
   $('#country-detail').innerHTML=`
-    <button class="btn btn-ghost btn-sm" onclick="showView('countries')">← بازگشت به کشورها</button>
-    <div class="country-hero" style="margin-top:16px">
+    <button class="see-all" onclick="showView('countries')"><svg class="ic sm flip"><use href="#i-chev-l"/></svg><span>${t('back')} — ${t('nav_countries')}</span></button>
+    <div class="country-hero">
       <div class="ch-banner" style="background:linear-gradient(135deg,${c.c1},${c.c2})">
-        <div class="flag">${c.flag}</div>
-        <h1>${c.fa} <span style="font-size:17px;opacity:.85">${c.en}</span></h1>
-        <p>${c.desc}</p>
-        <div class="ch-stats">
-          <div class="ch-stat"><b>${avgScore(c)}/100</b><span>امتیاز موزیک‌لند</span></div>
-          <div class="ch-stat"><b>${c.tracks.length}</b><span>آهنگ برتر</span></div>
-          <div class="ch-stat"><b>${c.artists.length}</b><span>هنرمند برتر</span></div>
-          <div class="ch-stat"><b>${c.capital}</b><span>پایتخت</span></div>
-          <div class="ch-stat"><b>${c.vibe}</b><span>وایب کشور</span></div>
+        <div class="ch-inner">
+          <div class="ch-flag">${c.flag}</div>
+          <h1>${esc(cName(c))} <span class="en-name">${state.lang==='fa'?c.en:c.fa}</span></h1>
+          <p>${esc(countryDesc(c))}</p>
+          <div class="ch-actions">
+            <button class="btn btn-primary" onclick="playCountry('${c.id}',false)">${icon('play','sm')}${t('play')}</button>
+            <button class="btn btn-ghost" onclick="playCountry('${c.id}',true)">${icon('shuffle','sm')}${t('shuffle')}</button>
+            <button class="btn ${following?'btn-grad':'btn-ghost'}" onclick="toggleFollow('${c.id}')">${icon(following?'check':'plus','sm')}${following?t('following'):t('follow')}</button>
+          </div>
+          <div class="ch-stats">
+            <div class="ch-stat"><b>${avgScore(c)}/100</b><span>${t('ml_score')}</span></div>
+            <div class="ch-stat"><b>${c.tracks.length}</b><span>${t('tab_tracks')}</span></div>
+            <div class="ch-stat"><b>${c.artists.length}</b><span>${t('tab_artists')}</span></div>
+            <div class="ch-stat"><b>${esc(c.capital)}</b><span>${t('capital')}</span></div>
+            <div class="ch-stat"><b>${esc(countryVibe(c))}</b><span>${t('vibe')}</span></div>
+          </div>
         </div>
       </div>
     </div>
-    <div class="tabs">${tabs.map(([id,label])=>`<button class="tab ${state.tab===id?'active':''}" data-tab="${id}">${label}</button>`).join('')}</div>
-    <div class="tab-panel active" id="panel-body"></div>`;
-  $$('#country-detail .tab').forEach(t=> t.addEventListener('click', ()=>{ state.tab=t.dataset.tab; renderCountryDetail(); }));
+    <div class="tabs">${tabs.map(([id,label])=>`<button class="tab ${state.tab===id?'active':''}" onclick="setTab('${id}')">${icon(tabIcons[id],'sm')}${label}</button>`).join('')}</div>
+    <div id="panel-body" style="margin-top:18px"></div>`;
   const panel=$('#panel-body');
   if(state.tab==='tracks') panel.innerHTML=tracksHTML(c);
   else if(state.tab==='artists') panel.innerHTML=artistsHTML(c);
   else if(state.tab==='dna') panel.innerHTML=dnaHTML(c);
   else if(state.tab==='time'){ panel.innerHTML=timeHTML(c); bindTimeSlider(c); }
   else if(state.tab==='concerts') panel.innerHTML=concertsHTML(c);
+  bindArts();
 }
 function tracksHTML(c){
-  return `<div class="track-list">${c.tracks.map((t,i)=>trackRow(t,c,i)).join('')}</div>
-  <div class="phrase"><b>🗣️ عبارت موسیقی ${c.fa}:</b><br><b style="font-size:19px">${esc(c.phrase.t)}</b><p>${esc(c.phrase.m)} — هر بار که آهنگی از این کشور گوش می‌دی، این عبارت رو یاد می‌گیری!</p></div>`;
+  const ctx='country:'+c.id;
+  state.contexts[ctx]=c.tracks.map(x=>keyOf(c.id,x.t));
+  return `<div class="track-list">${c.tracks.map((tr,i)=>trackRow(tr,c,i,{ctx})).join('')}</div>
+  <div class="phrase"><b>${icon('note','sm')} ${t('phrase_title')}${esc(cName(c))}:</b><br><b style="font-size:19px">${esc(c.phrase.t)}</b><p>${esc(c.phrase.m)} — ${t('phrase_sub')}</p></div>`;
 }
 function artistsHTML(c){
   return `<div class="artist-grid">${c.artists.map(a=>`
-    <div class="artist"><div class="avatar lg" style="${coverStyle(a.n)}">${esc(a.n[0])}</div>
-    <h4>${esc(a.n)}</h4><p>${esc(a.g)}</p><p>🎧 ${a.l} شنونده ماهانه</p>
-    <span class="score">امتیاز موزیک‌لند: ${a.s}</span></div>`).join('')}</div>`;
+    <div class="artist">${avatarHTML(a.n,'avatar-lg')}
+    <h4>${esc(a.n)}</h4><p>${esc(artistGenre(a.g))}</p><p>${a.l} ${t('monthly')}</p>
+    <span class="score">${t('ml_score')}: ${a.s}</span></div>`).join('')}</div>`;
 }
-function radarPoints(d){ return Object.values(d).map((v,i)=>{ const a=(Math.PI*2*i/6)-Math.PI/2; return `${(100+Math.cos(a)*80*v/100).toFixed(1)},${(100+Math.sin(a)*80*v/100).toFixed(1)}`; }).join(' '); }
-function topDNA(d){ const m={energy:'انرژی',dance:'رقص',acoustic:'آکوستیک',electronic:'الکترونیک',traditional:'سنتی',modern:'مدرن'}; return m[Object.entries(d).sort((a,b)=>b[1]-a[1])[0][0]]; }
+function radarPoints(d){ return DNA_KEYS.map((k,i)=>{ const a=(Math.PI*2*i/6)-Math.PI/2; return `${(100+Math.cos(a)*80*d[k]/100).toFixed(1)},${(100+Math.sin(a)*80*d[k]/100).toFixed(1)}`; }).join(' '); }
 function dnaHTML(c){
-  const d=c.dna, labels={energy:'⚡ انرژی',dance:'💃 رقص',acoustic:'🎸 آکوستیک',electronic:'🎛️ الکترونیک',traditional:'🏺 سنتی',modern:'🚀 مدرن'};
+  const d=c.dna;
   return `<div class="dna-wrap">
-    <div class="dna-card"><h3 style="margin-bottom:14px">🧬 اثر انگشت صدای ${c.fa}</h3>
+    <div class="card"><h3 style="margin-bottom:14px">${icon('compass','sm')} ${t('dna_title')} — ${esc(cName(c))}</h3>
       <svg viewBox="0 0 200 200" style="width:100%;max-width:290px;display:block;margin:0 auto">
         <polygon points="100,20 170,60 170,140 100,180 30,140 30,60" fill="none" stroke="rgba(255,255,255,.15)"/>
         <polygon points="100,55 140,78 140,122 100,145 60,122 60,78" fill="none" stroke="rgba(255,255,255,.1)"/>
         <polygon points="${radarPoints(d)}" fill="rgba(236,72,153,.35)" stroke="#ec4899" stroke-width="2"/>
-        ${Object.values(d).map((v,i)=>{ const a=(Math.PI*2*i/6)-Math.PI/2; return `<circle cx="${(100+Math.cos(a)*80*v/100).toFixed(1)}" cy="${(100+Math.sin(a)*80*v/100).toFixed(1)}" r="4" fill="#fff"/>`; }).join('')}
+        ${DNA_KEYS.map((k,i)=>{ const a=(Math.PI*2*i/6)-Math.PI/2; return `<circle cx="${(100+Math.cos(a)*80*d[k]/100).toFixed(1)}" cy="${(100+Math.sin(a)*80*d[k]/100).toFixed(1)}" r="4" fill="#fff"/>`; }).join('')}
       </svg>
-      <p style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:10px">هرچه نقطه دورتر، آن ویژگی در موسیقی این کشور قوی‌تر است</p>
     </div>
-    <div class="dna-card">${Object.entries(d).map(([k,v])=>`<div class="dna-row"><label>${labels[k]}</label><div class="bar"><i style="width:${v}%"></i></div><b>${v}</b></div>`).join('')}
-      <p style="color:var(--muted);font-size:13.5px;line-height:1.9;margin-top:12px">💡 <b style="color:#fff">نوآوری موزیک‌لند:</b> DNA صدا به تو می‌گه هر کشور چه «شخصیتی» در موسیقی داره — ${c.fa} در «${topDNA(d)}» قوی‌ترینه.</p>
+    <div class="card">${DNA_KEYS.map(k=>`<div class="dna-row"><label>${dnaLabel(k)}</label><div class="bar"><i style="width:${d[k]}%"></i></div><b>${d[k]}</b></div>`).join('')}
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.9;margin-top:12px">💡 <b style="color:#fff">MusicLand:</b> ${state.lang==='fa'?`DNA صدا شخصیت موسیقی هر کشوره — ${c.fa} در «${dnaLabel(topDNAKey(d))}» قوی‌ترینه.`:`The Sound DNA is each country's musical fingerprint — ${c.en} is strongest in ${dnaLabel(topDNAKey(d))}.`}</p>
     </div></div>`;
 }
 function timeHTML(c){
   return `<div class="card">
-    <h3>⏳ ماشین زمان موسیقی ${c.fa}</h3>
-    <p style="color:var(--muted);margin:8px 0 18px;font-size:13.5px">اسلایدر رو بکش و به دهه‌های مختلف سفر کن!</p>
+    <h3>${icon('history','sm')} ${t('time_title')} — ${esc(cName(c))}</h3>
+    <p style="color:var(--muted);margin:8px 0 18px;font-size:13.5px">${t('time_sub')}</p>
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
       <span class="decade-label" id="decade-label">${state.decade}s</span>
       <input type="range" class="time-slider" id="time-range" min="1950" max="2020" step="10" value="${state.decade}" style="flex:1;min-width:200px">
-      <span style="color:var(--muted)">۱۹۵۰ ← ۲۰۲۰</span>
+      <span style="color:var(--muted)">1950 → 2020</span>
     </div>
     <div id="time-result" style="margin-top:18px"></div>
   </div>`;
@@ -307,18 +526,20 @@ function bindTimeSlider(c){
   r.addEventListener('input',upd); upd();
 }
 function renderTimeResult(c){
-  const dec2=state.decade;
-  const near=[...c.tracks].sort((a,b)=>Math.abs(a.y-dec2)-Math.abs(b.y-dec2)).slice(0,3);
-  const era=dec2<1970?'دوران طلایی سنتی':dec2<1990?'دوران طلایی پاپ':dec2<2010?'دوران دیجیتال':'دوران استریم و نسل Z';
-  $('#time-result').innerHTML=`<p style="margin-bottom:12px">🎼 در دهه <b>${dec2}</b>، موسیقی ${c.fa} در اوج <b>${era}</b> بود. نزدیک‌ترین آهنگ‌ها:</p>
-  <div class="track-list">${near.map(t=>trackRow(t,c,c.tracks.indexOf(t))).join('')}</div>`;
+  const d=state.decade, ctx='country:'+c.id;
+  const near=[...c.tracks].sort((a,b)=>Math.abs(a.y-d)-Math.abs(b.y-d)).slice(0,3);
+  const era = d<1970?t('era1'):d<1990?t('era2'):d<2010?t('era3'):t('era4');
+  $('#time-result').innerHTML=`<p style="margin-bottom:12px">${tf('in_decade',{d,c:cName(c),era})}</p>
+  <div class="track-list">${near.map(tr=>trackRow(tr,c,c.tracks.indexOf(tr),{ctx})).join('')}</div>`;
+  bindArts();
 }
 function concertsHTML(c){
-  return `<div style="display:flex;flex-direction:column;gap:12px">${c.concerts.map(x=>`
-    <div class="concert"><div class="concert-date">${esc(x.d.split(' ').slice(0,2).join(' '))}<small>${esc(x.d.split(' ').slice(2).join(' '))}</small></div>
+  return `<div style="display:flex;flex-direction:column;gap:12px">${c.concerts.map(x=>{
+    const parts=String(x.d).split(' ');
+    return `<div class="concert"><div class="concert-date">${esc(parts.slice(0,2).join(' '))}<small>${esc(parts.slice(2).join(' ')||'')}</small></div>
     <div style="flex:1"><b>${esc(x.v)}</b><br><span style="color:var(--muted);font-size:12.5px">📍 ${esc(x.c)}</span></div>
-    <button class="btn btn-ghost btn-sm" onclick="toast('🎟️ یادآوری کنسرت تنظیم شد!')">یادآوری</button></div>`).join('')}</div>
-  <p style="color:var(--muted);font-size:12.5px;margin-top:14px">📡 <b style="color:#fff">رادار کنسرت موزیک‌لند:</b> کنسرت‌های نزدیک به تو رو خودکار پیدا می‌کنیم.</p>`;
+    <button class="btn btn-ghost btn-sm" onclick="toast('${t('reminder_set')}')">${t('reminder_set').replace('🎟️ ','')}</button></div>`; }).join('')}</div>
+  <p style="color:var(--muted);font-size:12.5px;margin-top:14px">📡 <b style="color:#fff">MusicLand Concert Radar:</b> ${t('concerts_note')}</p>`;
 }
 
 // ---------- WORLD ----------
@@ -327,18 +548,18 @@ function renderWorld(){
   const order=[podium[1],podium[0],podium[2]];
   $('#world-podium').innerHTML=order.map(a=>{
     const rank=a===podium[0]?1:a===podium[1]?2:3;
-    return `<div class="podium-card ${rank===1?'first':''}">
+    return `<div class="podium-card ${rank===1?'first':''}" onclick="openCountry('${a.country.id}')" style="cursor:pointer">
       <div class="podium-rank">${rank===1?'🥇':rank===2?'🥈':'🥉'}</div>
-      <div class="avatar lg" style="${coverStyle(a.n)}">${esc(a.n[0])}</div>
-      <h3>${esc(a.n)}</h3><p style="color:var(--muted);font-size:12.5px">${a.country.flag} ${a.country.fa} • ${esc(a.g)}</p>
-      <p style="margin-top:6px;font-size:13px">🎧 ${a.l} شنونده ماهانه</p>
-      <span class="ml-badge" style="margin-top:10px;display:inline-block">امتیاز موزیک‌لند: ${a.s}</span>
+      ${avatarHTML(a.n,'avatar-lg')}
+      <h3>${esc(a.n)}</h3><p style="color:var(--muted);font-size:12.5px">${a.country.flag} ${esc(cName(a.country))} • ${esc(artistGenre(a.g))}</p>
+      <p style="margin-top:6px;font-size:13px">${a.l} ${t('monthly')}</p>
+      <span class="ml-badge" style="margin-top:10px;display:inline-block">${t('ml_score')}: ${a.s}</span>
     </div>`; }).join('');
   $('#world-leader').innerHTML=artists.slice(0,15).map((a,i)=>`
     <div class="leader-row" onclick="openCountry('${a.country.id}')">
       <span class="rank ${i<3?'top':''}">${i+1}</span>
-      <div class="avatar" style="${coverStyle(a.n)}">${esc(a.n[0])}</div>
-      <div class="info"><b>${esc(a.n)}</b><span>${a.country.flag} ${a.country.fa} • ${esc(a.g)} • ${a.l}</span></div>
+      ${avatarHTML(a.n)}
+      <div class="info"><b>${esc(a.n)}</b><span>${a.country.flag} ${esc(cName(a.country))} • ${esc(artistGenre(a.g))} • ${a.l}</span></div>
       <span class="ml-badge">${a.s}</span>
     </div>`).join('');
   renderWorldTracks();
@@ -346,56 +567,67 @@ function renderWorld(){
 function renderWorldTracks(){
   let tracks=[...allTracks()].sort((a,b)=>b.score-a.score);
   if(state.worldPlatform!=='all'){ const k=state.worldPlatform; tracks.sort((a,b)=>b.s[k]-a.s[k]); }
-  tracks=tracks.slice(0,12);
-  state.worldQueue=tracks.map(t=>keyOf(t.country.id,t.t));
-  $('#world-tracks').innerHTML=tracks.map((t,i)=>`
-    <div class="track" data-trackkey="${esc(keyOf(t.country.id,t.t))}">
+  tracks=tracks.slice(0,20);
+  state.contexts['world']=tracks.map(x=>keyOf(x.country.id,x.t));
+  $('#world-tracks').innerHTML=tracks.map((x,i)=>{
+    const key=keyOf(x.country.id,x.t);
+    const isCur=state.current&&state.current.key===key;
+    return `<div class="track ${isCur?'playing':''}" data-trackkey="${esc(key)}">
       <span class="rank ${i<3?'top':''}">${i+1}</span>
-      <button class="play-btn" onclick="playWorldKey('${enc(keyOf(t.country.id,t.t))}')">▶</button>
-      <div class="cover" style="${coverStyle(t.t)}">${t.country.flag}</div>
-      <div class="track-info"><b>${esc(t.t)}</b><span>${esc(t.a)} • ${t.country.fa} • ${t.y}</span></div>
-      <div class="scores">${platformBar('Spotify',t.s.sp,'#1db954')}${platformBar('Apple',t.s.ap,'#fa2d48')}${platformBar('SoundCloud',t.s.sc,'#ff7700')}${platformBar('Bandcamp',t.s.bc,'#629aa9')}</div>
-      <span class="ml-badge">${t.score}</span>
-    </div>`).join('');
+      <button class="t-play" onclick="playKey('${enc(key)}','world')" aria-label="Play">${icon('play','sm')}</button>
+      ${artHTML(key,{t:x,c:x.country})}
+      <div class="track-info"><b>${esc(x.t)}</b><span>${esc(x.a)} • ${esc(cName(x.country))} ${x.country.flag}</span></div>
+      <span class="trend-wrap">${trendHTML(key)}</span>
+      <div class="scores">${platformBar('Spotify',x.s.sp,'#1db954')}${platformBar('Apple',x.s.ap,'#fa2d48')}${platformBar('SoundCloud',x.s.sc,'#ff7700')}${platformBar('Bandcamp',x.s.bc,'#629aa9')}</div>
+      <span class="track-dur">${x.d}</span>
+      <span class="ml-badge">${x.score}</span>
+      <div class="row-actions">
+        <button class="act-btn ${state.favorites.includes(key)?'liked':''}" data-favkey="${esc(key)}" onclick="toggleFavKey('${enc(key)}')">${icon('heart')}</button>
+        <button class="act-btn" onclick="addToPlaylistFlow('${enc(key)}')">${icon('plus')}</button>
+      </div>
+    </div>`; }).join('');
+  bindArts();
 }
-$$('.chip[data-platform]').forEach(ch=> ch.addEventListener('click', ()=>{
-  $$('.chip[data-platform]').forEach(x=>x.classList.remove('active')); ch.classList.add('active');
+$$('#platform-filters .chip').forEach(ch=> ch.addEventListener('click', ()=>{
+  $$('#platform-filters .chip').forEach(x=>x.classList.remove('active')); ch.classList.add('active');
   state.worldPlatform=ch.dataset.platform; renderWorldTracks();
 }));
 
 // ---------- FUSION ----------
 function renderFusion(){
-  $('#fusion-a').innerHTML=COUNTRIES.map(c=>`<button class="pick ${state.fusionA===c.id?'sel':''}" onclick="pickFusion('A','${c.id}')"><span class="f">${c.flag}</span>${c.fa}</button>`).join('');
-  $('#fusion-b').innerHTML=COUNTRIES.map(c=>`<button class="pick ${state.fusionB===c.id?'sel':''}" onclick="pickFusion('B','${c.id}')"><span class="f">${c.flag}</span>${c.fa}</button>`).join('');
+  $('#fusion-a').innerHTML=COUNTRIES.map(c=>`<button class="pick ${state.fusionA===c.id?'sel':''}" onclick="pickFusion('A','${c.id}')"><span class="f">${c.flag}</span>${esc(cName(c))}</button>`).join('');
+  $('#fusion-b').innerHTML=COUNTRIES.map(c=>`<button class="pick ${state.fusionB===c.id?'sel':''}" onclick="pickFusion('B','${c.id}')"><span class="f">${c.flag}</span>${esc(cName(c))}</button>`).join('');
   renderFusionResult();
 }
 function pickFusion(side,id){ if(side==='A') state.fusionA=id; else state.fusionB=id; renderFusion(); }
 function renderFusionResult(){
   const A=COUNTRIES.find(c=>c.id===state.fusionA), B=COUNTRIES.find(c=>c.id===state.fusionB);
   if(!A||!B) return;
-  const blend={}; Object.keys(A.dna).forEach(k=> blend[k]=Math.round((A.dna[k]+B.dna[k])/2));
-  const mix=[{t:A.tracks[0],c:A},{t:B.tracks[0],c:B},{t:A.tracks[1],c:A},{t:B.tracks[1],c:B},{t:A.tracks[2],c:A},{t:B.tracks[2],c:B}].filter(x=>x.t);
+  const blend={}; DNA_KEYS.forEach(k=> blend[k]=Math.round((A.dna[k]+B.dna[k])/2));
+  const mix=[{tr:A.tracks[0],c:A},{tr:B.tracks[0],c:B},{tr:A.tracks[1],c:A},{tr:B.tracks[1],c:B},{tr:A.tracks[2],c:A},{tr:B.tracks[2],c:B}].filter(x=>x.tr);
+  state.contexts['fusion']=mix.map(x=>keyOf(x.c.id,x.tr.t));
   $('#fusion-result').innerHTML=`
-    <div class="eyebrow">نتیجه آزمایشگاه فیوژن 🧪</div>
-    <div class="fusion-name" style="margin-top:6px">${A.flag} ${A.fa} × ${B.flag} ${B.fa}</div>
-    <p style="color:var(--muted);margin-top:8px;line-height:1.9">نام فیوژن: <b style="color:#fff">${A.en} × ${B.en}</b> — ترکیب «${topDNA(A.dna)}» ${A.fa} با «${topDNA(B.dna)}» ${B.fa}. این صدا قبلاً وجود نداشت؛ تو ساختیش! 🎉</p>
+    <div class="eyebrow">${t('fusion_result')} 🧪</div>
+    <div class="fusion-name">${A.flag} ${esc(cName(A))} × ${B.flag} ${esc(cName(B))}</div>
+    <p style="color:var(--muted);margin-top:8px;line-height:1.9">${tf('fusion_mix',{a:cName(A),b:cName(B)})} <b style="color:#fff">${A.en} × ${B.en}</b></p>
     <div class="dna-wrap" style="margin-top:18px">
-      <div class="dna-card"><svg viewBox="0 0 200 200" style="width:100%;max-width:250px;display:block;margin:0 auto">
+      <div class="card"><svg viewBox="0 0 200 200" style="width:100%;max-width:250px;display:block;margin:0 auto">
         <polygon points="100,20 170,60 170,140 100,180 30,140 30,60" fill="none" stroke="rgba(255,255,255,.15)"/>
         <polygon points="${radarPoints(blend)}" fill="rgba(124,58,237,.4)" stroke="#7c3aed" stroke-width="2"/></svg>
-        <p style="text-align:center;color:var(--muted);font-size:12.5px;margin-top:8px">DNA فیوژن</p></div>
+        <p style="text-align:center;color:var(--muted);font-size:12.5px;margin-top:8px">${t('dna_title')}</p></div>
       <div>
-        <h4 style="margin-bottom:10px">🎧 پلی‌لیست فیوژن (${mix.length} آهنگ)</h4>
-        <div class="track-list">${mix.map(x=>trackRow(x.t,x.c,x.c.tracks.indexOf(x.t))).join('')}</div>
-        <button class="btn btn-primary" style="margin-top:16px" onclick="saveFusionPlaylist()">💾 ذخیره به‌عنوان پلی‌لیست</button>
+        <h4 style="margin-bottom:10px">${icon('list','sm')} ${t('fusion_playlist')} (${mix.length} ${t('songs')})</h4>
+        <div class="track-list">${mix.map(x=>trackRow(x.tr,x.c,x.c.tracks.indexOf(x.tr),{ctx:'fusion'})).join('')}</div>
+        <button class="btn btn-grad" style="margin-top:16px" onclick="saveFusionPlaylist()">${t('save_playlist')}</button>
       </div>
     </div>`;
+  bindArts();
 }
 function saveFusionPlaylist(){
   const A=COUNTRIES.find(c=>c.id===state.fusionA), B=COUNTRIES.find(c=>c.id===state.fusionB);
   const keys=[keyOf(A.id,A.tracks[0].t),keyOf(B.id,B.tracks[0].t),keyOf(A.id,A.tracks[1].t),keyOf(B.id,B.tracks[1].t),keyOf(A.id,A.tracks[2].t),keyOf(B.id,B.tracks[2].t)];
-  state.playlists.unshift({id:'pl'+Date.now(), name:`فیوژن ${A.fa} × ${B.fa}`, icon:'🧪', tracks:keys});
-  save(); renderSidePlaylists(); toast('💾 پلی‌لیست فیوژن ساخته شد!');
+  state.playlists.unshift({id:'pl'+Date.now(), name:(state.lang==='fa'?'فیوژن ':'Fusion ')+cName(A)+' × '+cName(B), icon:'🧪', tracks:keys});
+  save(); renderSidePlaylists(); toast(t('toast_fusion_saved'));
 }
 
 // ---------- LIBRARY ----------
@@ -405,210 +637,387 @@ function renderPassport(){
   set('passport-xp', state.xp); set('passport-level', level);
   set('passport-countries', state.visited.length); set('passport-favs', state.favorites.length);
   const bar=$('#passport-xp-bar'); if(bar) bar.style.width=(inLevel/200*100)+'%';
-  const stamps=$('#passport-stamps'); if(stamps) stamps.innerHTML=COUNTRIES.map(c=>`<div class="stamp ${state.visited.includes(c.id)?'got':''}" title="${c.fa}">${c.flag}</div>`).join('');
-  set('side-xp', `سطح ${level} • ${state.xp} XP`);
+  const stamps=$('#passport-stamps'); if(stamps) stamps.innerHTML=COUNTRIES.map(c=>`<div class="stamp ${state.visited.includes(c.id)?'got':''}" title="${esc(cName(c))}">${c.flag}</div>`).join('');
+  set('side-xp', tf('level_xp',{l:level,x:state.xp}));
   const badge=$('#lib-badge');
   if(badge){ const n=state.favorites.length; badge.style.display=n?'inline-block':'none'; badge.textContent=n; }
 }
+function plCoverHTML(pl){
+  const first=pl.tracks.length?getByKey(pl.tracks[0]):null;
+  if(first) return artHTML(keyOf(first.c.id,first.t.t),{t:first.t,c:first.c});
+  return `<div class="art" style="width:56px;height:56px"><span class="art-fallback" style="background:linear-gradient(135deg,#312e81,#7c3aed)"><span class="art-letter">${pl.icon||'♪'}</span></span></div>`;
+}
 function renderLibrary(){
   renderPassport();
-  $$('#lib-tabs .tab').forEach(t=> t.classList.toggle('active', t.dataset.ltab===state.libTab));
+  $$('#lib-tabs .tab').forEach(tb=> tb.classList.toggle('active', tb.dataset.ltab===state.libTab));
   const box=$('#lib-content'); if(!box) return;
   if(state.libTab==='favs'){
     const items=state.favorites.map(getByKey).filter(Boolean);
-    box.innerHTML = items.length
-      ? `<div class="track-list">${items.map(({t,c,idx})=>trackRow(t,c,idx)).join('')}</div>`
-      : `<div class="empty">هنوز آهنگی رو دوست نداشتی 🤍<br>روی قلب آهنگ‌ها بزن تا اینجا ذخیره بشن</div>`;
+    box.innerHTML=items.length?`<div class="track-list">${items.map(({t:tr,c,idx})=>trackRow(tr,c,idx)).join('')}</div>`:`<div class="empty">${t('no_favs')}</div>`;
   } else if(state.libTab==='history'){
     const items=state.history.map(getByKey).filter(Boolean);
-    box.innerHTML = items.length
-      ? `<div class="track-list">${items.map(({t,c,idx})=>trackRow(t,c,idx)).join('')}</div>`
-      : `<div class="empty">هنوز چیزی پخش نکردی 🎧<br>یه آهنگ انتخاب کن تا اینجا ثبت بشه</div>`;
+    box.innerHTML=items.length?`<div class="track-list">${items.map(({t:tr,c,idx})=>trackRow(tr,c,idx)).join('')}</div>`:`<div class="empty">${t('no_history')}</div>`;
+  } else if(state.libTab==='following'){
+    const list=state.following.map(id=>COUNTRIES.find(c=>c.id===id)).filter(Boolean);
+    box.innerHTML=list.length?`<div style="display:flex;gap:10px;flex-wrap:wrap">${list.map(c=>`<button class="follow-chip" onclick="openCountry('${c.id}')"><span style="font-size:22px">${c.flag}</span> ${esc(cName(c))} <span style="color:var(--muted);font-size:11.5px">★ ${avgScore(c)}</span></button>`).join('')}</div>`:`<div class="empty">${t('no_following')}</div>`;
   } else {
     if(state.openPlaylistId){
       const pl=state.playlists.find(p=>p.id===state.openPlaylistId);
       if(!pl){ state.openPlaylistId=null; return renderLibrary(); }
       const items=pl.tracks.map(getByKey).filter(Boolean);
-      box.innerHTML=`<button class="btn btn-ghost btn-sm" onclick="closePlaylistView()">← همه پلی‌لیست‌ها</button>
-        <div class="section-head" style="margin-top:14px"><div><h2 style="font-size:20px">${pl.icon||'📋'} ${esc(pl.name)}</h2><p>${items.length} آهنگ</p></div>
-        <button class="btn btn-primary btn-sm" onclick="playPlaylist('${pl.id}')">▶ پخش همه</button></div>
-        <div class="track-list">${items.length?items.map(({t,c,idx})=>trackRow(t,c,idx)).join(''):'<div class="empty">این پلی‌لیست خالیه 📭</div>'}</div>`;
+      const ctx='pl:'+pl.id; state.contexts[ctx]=items.map(({t:tr,c})=>keyOf(c.id,tr.t));
+      const cover=items.length?artHTML(keyOf(items[0].c.id,items[0].t.t),{t:items[0].t,c:items[0].c}):`<div class="art" style="width:150px;height:150px"><span class="art-fallback" style="background:var(--grad)"><span class="art-letter">${pl.icon||'♪'}</span></span></div>`;
+      box.innerHTML=`
+        <button class="see-all" onclick="closePlaylistView()"><svg class="ic sm flip"><use href="#i-chev-l"/></svg><span>${t('tab_playlists')}</span></button>
+        <div style="display:flex;gap:22px;align-items:end;flex-wrap:wrap;margin:14px 0 20px">
+          <div style="width:150px;height:150px;flex-shrink:0">${cover}</div>
+          <div style="flex:1;min-width:200px">
+            <div class="eyebrow">${state.lang==='fa'?'پلی‌لیست':'Playlist'}</div>
+            <h2 style="font-size:32px;font-weight:800;margin:4px 0">${esc(pl.name)}</h2>
+            <p style="color:var(--muted)">${tf('songs_count',{n:items.length})}</p>
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="playPlaylist('${pl.id}',false)">${icon('play','sm')}${t('play')}</button>
+              <button class="btn btn-ghost" onclick="playPlaylist('${pl.id}',true)">${icon('shuffle','sm')}${t('shuffle')}</button>
+            </div>
+          </div>
+        </div>
+        <div class="track-list">${items.length?items.map(({t:tr,c,idx})=>trackRow(tr,c,idx,{ctx,removePl:pl.id})).join(''):`<div class="empty">${t('no_playlists_lib')}</div>`}</div>`;
     } else {
-      box.innerHTML = state.playlists.length
-        ? `<div style="display:flex;flex-direction:column;gap:12px">${state.playlists.map(pl=>`
+      box.innerHTML=`
+        <div class="pl-card" style="cursor:pointer;margin-bottom:12px" onclick="setLibTab('favs')">
+          <span class="liked-tile">${icon('heart')}</span>
+          <div style="flex:1"><h4>${t('liked_songs')}</h4><p>${tf('songs_count',{n:state.favorites.length})}</p></div>
+          <span style="color:var(--muted)">${icon('chev-r','sm flip')}</span>
+        </div>
+        <div class="section-head" style="margin-top:22px"><div><h2 style="font-size:19px">${t('your_playlists')}</h2></div><button class="btn btn-ghost btn-sm" onclick="openCreatePlaylist()">${icon('plus','sm')}${t('new_playlist')}</button></div>
+        ${state.playlists.length?`<div style="display:flex;flex-direction:column;gap:10px">${state.playlists.map(pl=>`
           <div class="pl-card">
-            <div class="pl-ic" style="${coverStyle(pl.name)}">${pl.icon||'📋'}</div>
-            <div style="flex:1;min-width:0"><h4>${esc(pl.name)}</h4><p>${pl.tracks.length} آهنگ</p></div>
-            <button class="btn btn-primary btn-sm" onclick="openPlaylistView('${pl.id}')">باز کردن</button>
-            <button class="mini-btn" onclick="deletePlaylist('${pl.id}')" title="حذف">🗑️</button>
-          </div>`).join('')}</div>`
-        : `<div class="empty">هنوز پلی‌لیستی نداری 📭<br>با دکمه «پلی‌لیست جدید» یه دونه بساز، یا از علامت ➕ کنار هر آهنگ، به پلی‌لیست اضافه کن</div>`;
+            ${plCoverHTML(pl)}
+            <div style="flex:1;min-width:0"><h4>${esc(pl.name)}</h4><p>${tf('songs_count',{n:pl.tracks.length})}</p></div>
+            <button class="icon-btn ghost" onclick="playPlaylist('${pl.id}',false)" aria-label="Play">${icon('play')}</button>
+            <button class="btn btn-primary btn-sm" onclick="openPlaylistView('${pl.id}')">${state.lang==='fa'?'باز کردن':'Open'}</button>
+            <button class="icon-btn ghost" onclick="deletePlaylist('${pl.id}')" aria-label="Delete">${icon('trash','sm')}</button>
+          </div>`).join('')}</div>`:`<div class="empty">${t('no_playlists_lib')}</div>`}`;
     }
   }
+  bindArts();
 }
-$$('#lib-tabs .tab').forEach(t=> t.addEventListener('click', ()=>{
-  state.libTab=t.dataset.ltab; state.openPlaylistId=null; renderLibrary();
-}));
+function setLibTab(tab){ state.libTab=tab; state.openPlaylistId=null; renderLibrary(); }
+$$('#lib-tabs .tab').forEach(tb=> tb.addEventListener('click', ()=> setLibTab(tb.dataset.ltab)));
 function closePlaylistView(){ state.openPlaylistId=null; renderLibrary(); }
-function openPlaylistView(id){ state.openPlaylistId=id; renderLibrary(); }
-function playPlaylist(id){ const pl=state.playlists.find(p=>p.id===id); if(pl&&pl.tracks.length) playKey(pl.tracks[0], pl.tracks); }
+function openPlaylistView(id){ state.openPlaylistId=id; state.libTab='playlists'; renderLibrary(); }
+function playPlaylist(id,shuffleIt){
+  const pl=state.playlists.find(p=>p.id===id); if(!pl||!pl.tracks.length) return;
+  const ctx='pl:'+id; state.contexts[ctx]=[...pl.tracks];
+  if(shuffleIt && !state.shuffle){ state.shuffle=true; syncShuffleBtn(); }
+  playKey(enc(pl.tracks[0]),ctx);
+}
+function removeFromPlaylist(plId,encKey){
+  const key=dec(encKey);
+  const pl=state.playlists.find(p=>p.id===plId); if(!pl) return;
+  pl.tracks=pl.tracks.filter(k=>k!==key);
+  save(); renderSidePlaylists(); renderLibrary(); toast(t('toast_fav_rm'));
+}
 function deletePlaylist(id){
   const pl=state.playlists.find(p=>p.id===id);
-  if(pl && confirm(`پلی‌لیست «${pl.name}» حذف شود؟`)){
+  if(pl && confirm(tf('delete_q',{n:pl.name}))){
     state.playlists=state.playlists.filter(p=>p.id!==id);
     if(state.openPlaylistId===id) state.openPlaylistId=null;
-    save(); renderSidePlaylists(); renderLibrary(); toast('🗑️ پلی‌لیست حذف شد');
+    save(); renderSidePlaylists(); renderLibrary(); toast(t('toast_pl_deleted'));
   }
 }
 function renderSidePlaylists(){
   const box=$('#side-playlists'); if(!box) return;
-  box.innerHTML = state.playlists.length
-    ? state.playlists.slice(0,8).map(pl=>`<button class="side-pl" onclick="openPlaylistFromSide('${pl.id}')"><span>${pl.icon||'📋'}</span> ${esc(pl.name)} <span class="cnt">${pl.tracks.length}</span></button>`).join('')
-    : `<p class="side-empty">هنوز پلی‌لیستی نداری</p>`;
+  box.innerHTML=state.playlists.length
+    ? state.playlists.slice(0,8).map(pl=>{
+        const first=pl.tracks.length?getByKey(pl.tracks[0]):null;
+        const thumb=first?`<span class="pl-ic">${artHTML(keyOf(first.c.id,first.t.t),{t:first.t,c:first.c})}</span>`:`<span class="pl-ic">${pl.icon||'♪'}</span>`;
+        return `<button class="side-pl" onclick="openPlaylistFromSide('${pl.id}')">${thumb}<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(pl.name)}</span><span class="cnt">${pl.tracks.length}</span></button>`; }).join('')
+    : `<p class="side-empty">${t('no_playlists')}</p>`;
+  bindArts(box);
 }
 function openPlaylistFromSide(id){ state.libTab='playlists'; state.openPlaylistId=id; showView('library'); }
 
-// ---------- PLAYLIST CREATION / ADD ----------
+// ---------- PLAYLIST MODAL ----------
 function openCreatePlaylist(){
   state.pendingAddKey=null;
-  $('#playlist-modal-title').textContent='📋 پلی‌لیست جدید';
-  $('#playlist-modal-body').innerHTML=`<p>یه اسم برای پلی‌لیست جدیدت انتخاب کن:</p>`;
-  $('#new-playlist-name').value='';
+  $('#playlist-modal-title').textContent=t('new_pl_title');
+  $('#playlist-modal-body').innerHTML=`<p>${state.lang==='fa'?'یه اسم برای پلی‌لیست جدیدت انتخاب کن:':'Choose a name for your new playlist:'}</p>`;
+  const inp=$('#new-playlist-name'); if(inp){ inp.value=''; setTimeout(()=>inp.focus(),60); }
   $('#playlist-modal').classList.add('open');
-  setTimeout(()=> $('#new-playlist-name')?.focus(), 60);
 }
 function createPlaylistFromModal(){
-  const name=($('#new-playlist-name').value||'').trim() || 'پلی‌لیست من';
-  const pl={id:'pl'+Date.now(), name, icon:'📋', tracks: state.pendingAddKey?[state.pendingAddKey]:[]};
+  const name=($('#new-playlist-name').value||'').trim() || (state.lang==='fa'?'پلی‌لیست من':'My Playlist');
+  const pl={id:'pl'+Date.now(), name, icon:'♪', tracks: state.pendingAddKey?[state.pendingAddKey]:[]};
   state.playlists.unshift(pl); save(); renderSidePlaylists();
   closeModal('playlist-modal');
-  toast(state.pendingAddKey ? `✅ آهنگ به «${name}» اضافه شد` : `✅ پلی‌لیست «${name}» ساخته شد`);
+  toast(tf('toast_pl_created',{n:name}));
   state.pendingAddKey=null;
-  if(state.view==='library') renderLibrary();
+  if(state.view==='library'){ state.libTab='playlists'; renderLibrary(); }
 }
 function addToPlaylistFlow(encodedKey){
   const key=dec(encodedKey); state.pendingAddKey=key;
   const g=getByKey(key);
-  $('#playlist-modal-title').textContent='➕ افزودن به پلی‌لیست';
-  $('#playlist-modal-body').innerHTML=`
-    <p style="margin-bottom:12px">${g?`«${esc(g.t.t)}» — ${esc(g.t.a)}`:''}</p>` +
+  $('#playlist-modal-title').textContent=t('add_pl_title');
+  $('#playlist-modal-body').innerHTML=`<p style="margin-bottom:12px">${g?`“${esc(g.t.t)}” — ${esc(g.t.a)}`:''}</p>`+
     (state.playlists.length
-      ? state.playlists.map(pl=>`<button class="pl-pick" onclick="addKeyToPlaylist('${pl.id}')"><span>${pl.icon||'📋'}</span> ${esc(pl.name)} <span style="margin-inline-start:auto;color:var(--muted);font-size:12px">${pl.tracks.length} آهنگ</span></button>`).join('')
-      : `<p style="font-size:13px">پلی‌لیستی نداری؛ پایین یه دونه بساز:</p>`);
+      ? state.playlists.map(pl=>`<button class="pl-pick" onclick="addKeyToPlaylist('${pl.id}')"><span>${pl.icon||'♪'}</span> ${esc(pl.name)} <span style="margin-inline-start:auto;color:var(--muted);font-size:12px">${tf('songs_count',{n:pl.tracks.length})}</span></button>`).join('')
+      : `<p style="font-size:13px">${t('pl_make_first')}</p>`);
   $('#playlist-modal').classList.add('open');
 }
 function addKeyToPlaylist(plId){
   const pl=state.playlists.find(p=>p.id===plId); if(!pl||!state.pendingAddKey) return;
-  if(!pl.tracks.includes(state.pendingAddKey)){ pl.tracks.push(state.pendingAddKey); save(); toast(`✅ به «${pl.name}» اضافه شد`); }
-  else toast('قبلاً تو این پلی‌لیست هست ℹ️');
+  if(!pl.tracks.includes(state.pendingAddKey)){ pl.tracks.push(state.pendingAddKey); save(); renderSidePlaylists(); toast(tf('toast_pl_added',{n:pl.name})); }
+  else toast(t('toast_pl_exists'));
   closeModal('playlist-modal'); state.pendingAddKey=null;
   if(state.view==='library'){ state.libTab='playlists'; renderLibrary(); }
 }
 $('#new-playlist-name').addEventListener('keydown', e=>{ if(e.key==='Enter') createPlaylistFromModal(); });
 
-// ---------- PLAYER ----------
-function playTrack(cid, idx, queue){
-  const c=COUNTRIES.find(x=>x.id===cid); if(!c||!c.tracks[idx]) return;
-  playKey(keyOf(cid,c.tracks[idx].t), queue);
+// ---------- PLAYER CORE ----------
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function buildQueue(startKey){
+  if(state.shuffle){
+    const rest=state.baseQueue.filter(k=>k!==startKey);
+    state.queue=[startKey,...shuffleArr(rest)];
+    state.idx=0;
+  } else {
+    state.queue=[...state.baseQueue];
+    state.idx=Math.max(0,state.queue.indexOf(startKey));
+    if(state.idx===0 && state.queue[0]!==startKey) state.queue=[startKey]; // single fallback
+  }
 }
-function playWorldKey(encodedKey){ playKey(encodedKey, state.worldQueue||[]); }
-function playByTitle(cid, encodedTitle){
-  const title=dec(encodedTitle);
-  const c=COUNTRIES.find(x=>x.id===cid); if(!c) return;
-  const t=c.tracks.find(x=>x.t===title); if(!t) return;
-  playKey(keyOf(cid,title));
-}
-function playKey(encodedKey, queue){
-  const key = Array.isArray(queue) ? encodedKey : dec(encodedKey);
+function playKey(encodedKey, ctxName, opts){
+  opts=opts||{};
+  const key=dec(encodedKey);
   const g=getByKey(key); if(!g) return;
-  const {t,c}=g;
-  if(state.current && state.current.key===key){ togglePlay(); return; }
-  if(Array.isArray(queue)&&queue.length) state.queue=[...queue];
-  else if(!state.queue.length || !state.queue.includes(key)) state.queue=c.tracks.map(x=>keyOf(c.id,x.t));
-  state.current={key, t, country:c};
-  state.duration=parseDur(t.d); state.progress=0; state.playing=true;
-  state.history=[key, ...state.history.filter(k=>k!==key)].slice(0,20);
-  save(); updatePlayerUI(); startTimer(); addXP(10);
-  toast(`▶ در حال پخش: ${t.t} — ${t.a}`);
-  if(state.view==='library') renderLibrary();
-  syncPlayingUI();
+  if(state.current && state.current.key===key && !opts.force){ togglePlay(); return; }
+  if(ctxName && state.contexts[ctxName]) state.baseQueue=[...state.contexts[ctxName]];
+  else if(!opts.fromQueue){
+    if(!state.baseQueue.includes(key)) state.baseQueue=g.c.tracks.map(x=>keyOf(g.c.id,x.t));
+  }
+  if(opts.fromQueue){ state.queue=[...state.baseQueue]; state.idx=state.queue.indexOf(key); if(state.idx<0){ buildQueue(key); } }
+  else buildQueue(key);
+  state.current={key, t:g.t, country:g.c};
+  state.duration=parseDur(g.t.d); state.progress=0; state.playing=true; state.real=false;
+  state.history=[key,...state.history.filter(k=>k!==key)].slice(0,20);
+  save();
+  const m=mediaCache[key];
+  if(m && m.preview) loadReal(key,true); else enqueueMedia(key);
+  if(audio){ try{ audio.dataset.key=''; }catch(e){} if(m&&m.preview){ try{audio.dataset.key=key;}catch(e){} } }
+  updatePlayerUI(); startTimer(); addXP(10);
+  toast(tf('toast_playing',{t:g.t.t,a:g.t.a}));
+  syncPlayingUI(); renderNP();
+}
+function playByTitle(cid,encodedTitle){
+  const g=getByKey(keyOf(cid,dec(encodedTitle))); if(g) playKey(enc(keyOf(cid,g.t.t)));
 }
 function shufflePlay(){
-  const tracks=allTracks();
-  const t=tracks[Math.floor(Math.random()*tracks.length)];
-  state.queue=tracks.map(x=>keyOf(x.country.id,x.t));
-  playKey(keyOf(t.country.id,t.t), state.queue);
-  toast('🎲 پخش شانسی!');
-}
-function parseDur(d){ const p=String(d).split(':').map(Number); return p.length===2?p[0]*60+p[1]:210; }
-function fmtTime(s){ return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
-function startTimer(){
-  clearInterval(state.timer);
-  state.timer=setInterval(()=>{
-    if(state.playing){ state.progress+=1; if(state.progress>=state.duration){ nextTrack(); return; } updateProgress(); }
-  },1000);
+  const tracks=allTracks(); if(!tracks.length) return;
+  state.baseQueue=tracks.map(x=>keyOf(x.country.id,x.t));
+  state.contexts['all']=[...state.baseQueue];
+  if(!state.shuffle){ state.shuffle=true; syncShuffleBtn(); }
+  const pick=state.baseQueue[Math.floor(Math.random()*state.baseQueue.length)];
+  playKey(enc(pick),'all');
+  toast(t('quick_shuffle')+' 🎲');
 }
 function togglePlay(){
-  if(!state.current){ toast('اول یه آهنگ انتخاب کن 🎵'); return; }
-  state.playing=!state.playing; updatePlayerUI(); syncPlayingUI();
+  if(!state.current){ toast(t('toast_pick')); return; }
+  state.playing=!state.playing;
+  if(audio && state.real){
+    try{ if(state.playing){ const pr=audio.play(); if(pr&&pr.catch)pr.catch(()=>{}); } else audio.pause(); }catch(e){}
+  } else if(audio){ try{ audio.pause(); }catch(e){} }
+  updatePlayerUI(); syncPlayingUI(); startTimer();
 }
-function stepTrack(dir){
-  if(!state.current||!state.queue.length) return;
-  let i=state.queue.indexOf(state.current.key);
-  if(i<0) i=0;
-  const n=state.queue[(i+dir+state.queue.length)%state.queue.length];
-  playKey(n, state.queue);
+function advance(dir,auto){
+  if(!state.queue.length || !state.current) return;
+  let ni=state.idx+dir;
+  if(ni>=state.queue.length){
+    if(auto && state.repeat==='off'){ stopPlayback(); return; }
+    ni=0;
+  }
+  if(ni<0) ni=state.repeat==='all' ? state.queue.length-1 : 0;
+  state.idx=ni;
+  playKey(enc(state.queue[ni]),null,{fromQueue:true,force:true});
 }
-function nextTrack(){ stepTrack(1); }
-function prevTrack(){ stepTrack(-1); }
-function updateProgress(){
-  const r=$('#p-range'); if(r){ r.max=state.duration; r.value=state.progress; }
+function nextTrack(){ advance(1,false); }
+function prevTrack(){
+  if(!state.current) return;
+  if(state.progress>3){ restartCurrent(); return; }
+  advance(-1,false);
+}
+function stopPlayback(){
+  state.playing=false; state.progress=0;
+  if(audio){ try{ audio.pause(); }catch(e){} }
+  updatePlayerUI(); paintProgress(); syncPlayingUI();
+}
+function toggleShuffle(){
+  state.shuffle=!state.shuffle; syncShuffleBtn();
+  toast(state.shuffle?t('shuffle_on'):t('shuffle_off'));
+  if(state.current){
+    const cur=state.current.key;
+    if(state.shuffle){
+      const rest=state.baseQueue.filter(k=>k!==cur);
+      state.queue=[cur,...shuffleArr(rest)]; state.idx=0;
+    } else {
+      state.queue=[...state.baseQueue]; state.idx=Math.max(0,state.queue.indexOf(cur));
+    }
+    renderNP();
+  }
+}
+function syncShuffleBtn(){ const b=$('#p-shuffle'); if(b) b.classList.toggle('on', state.shuffle); }
+function cycleRepeat(){
+  state.repeat = state.repeat==='off' ? 'all' : state.repeat==='all' ? 'one' : 'off';
+  syncRepeatBtn();
+  toast(state.repeat==='all'?t('repeat_all'):state.repeat==='one'?t('repeat_one'):t('repeat_off'));
+}
+function syncRepeatBtn(){
+  const b=$('#p-repeat'), badge=$('#repeat-badge'); if(!b) return;
+  b.classList.toggle('on', state.repeat!=='off');
+  if(badge) badge.style.display = state.repeat==='one' ? 'grid' : 'none';
+}
+function toggleCurrentFav(){ if(state.current) toggleFavKey(enc(state.current.key)); else toast(t('toast_pick')); }
+function paintProgress(){
+  const r=$('#p-range'); if(!r) return;
+  const max=state.real&&audio&&audio.duration?audio.duration:state.duration;
+  r.max=max; r.value=Math.min(state.progress,max);
+  const pct=max>0?(state.progress/max*100):0;
+  r.style.setProperty('--fill', pct+'%');
   const cur=$('#p-cur'), tot=$('#p-tot');
   if(cur) cur.textContent=fmtTime(state.progress);
-  if(tot) tot.textContent=fmtTime(state.duration);
+  if(tot) tot.textContent=fmtTime(max);
 }
 function updatePlayerUI(){
   const p=$('#player'); if(p) p.classList.toggle('playing', state.playing);
+  const playBtn=$('#p-play');
+  if(playBtn) playBtn.innerHTML=icon(state.playing?'pause':'play');
   if(state.current){
     $('#p-title').textContent=state.current.t.t;
-    $('#p-artist').textContent=state.current.t.a+' • '+state.current.country.fa;
-    const cov=$('#p-cover'); cov.style.cssText=coverStyle(state.current.t.t); cov.textContent=state.current.country.flag;
-    $('#p-play').textContent=state.playing?'⏸':'▶';
-    updateProgress();
+    $('#p-artist').textContent=state.current.t.a+' • '+cName(state.current.country);
+    const cov=$('#p-cover');
+    cov.dataset.k=state.current.key; cov.removeAttribute('data-obs');
+    const fb=cov.querySelector('.art-fallback');
+    if(fb){ const h=hashHue(state.current.t.t); fb.style.background=`linear-gradient(135deg,hsl(${h},64%,44%),hsl(${(h+55)%360},70%,28%))`; const lt=fb.querySelector('.art-letter'); if(lt) lt.textContent=(state.current.t.a||'?').trim().charAt(0).toUpperCase(); }
+    const img=cov.querySelector('img.art-img'); if(img) img.remove();
+    cov.classList.remove('loaded');
+    const m=mediaCache[state.current.key];
+    if(m&&m.art){ const im=document.createElement('img'); im.className='art-img'; im.alt=''; im.src=m.art; cov.appendChild(im); cov.classList.add('loaded'); }
+    else enqueueMedia(state.current.key);
+    const like=$('#p-like'); if(like) like.classList.toggle('liked', state.favorites.includes(state.current.key));
   }
+  paintProgress();
 }
 function syncPlayingUI(){
   $$('[data-trackkey]').forEach(row=>{
-    const isCur = state.current && row.dataset.trackkey===state.current.key;
+    const isCur=state.current && row.dataset.trackkey===state.current.key;
     row.classList.toggle('playing', !!isCur);
-    const btn=row.querySelector('.play-btn'); if(btn) btn.textContent=(isCur&&state.playing)?'⏸':'▶';
+    row.classList.toggle('is-playing', !!isCur);
+    const use=row.querySelector('.t-play use, .card-play use');
+    if(use) use.setAttribute('href', isCur&&state.playing ? '#i-pause' : '#i-play');
   });
 }
 $('#p-play').addEventListener('click', togglePlay);
 $('#p-next').addEventListener('click', nextTrack);
 $('#p-prev').addEventListener('click', prevTrack);
-$('#p-range').addEventListener('input', e=>{ state.progress=+e.target.value; updateProgress(); });
+$('#p-cover').addEventListener('click', ()=>toggleNP(true));
+const rangeEl=$('#p-range');
+rangeEl.addEventListener('input', e=>{
+  const v=+e.target.value; state.progress=v;
+  if(state.real && audio){ try{ audio.currentTime=v; }catch(err){} }
+  paintProgress();
+});
+const volEl=$('#p-vol');
+function paintVol(){ if(volEl){ volEl.value=state.volume; volEl.style.setProperty('--fill',(state.volume*100)+'%'); } }
+volEl.addEventListener('input', e=>{
+  state.volume=+e.target.value;
+  if(audio){ try{ audio.volume=state.volume; }catch(err){} }
+  localStorage.setItem('ml_vol', state.volume);
+  volEl.style.setProperty('--fill',(state.volume*100)+'%');
+}); paintVol();
+document.addEventListener('keydown', e=>{
+  const tag=(e.target&&e.target.tagName)||'';
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT') return;
+  if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); seekBy(10); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); seekBy(-10); }
+});
+function seekBy(d){
+  if(!state.current) return;
+  const max=state.real&&audio&&audio.duration?audio.duration:state.duration;
+  state.progress=Math.max(0,Math.min(max,state.progress+d));
+  if(state.real&&audio){ try{ audio.currentTime=state.progress; }catch(e){} }
+  paintProgress();
+}
+
+// ---------- NOW PLAYING PANEL ----------
+function toggleNP(force){
+  const app=$('#app'); if(!app) return;
+  const open = typeof force==='boolean' ? force : !app.classList.contains('np-open');
+  app.classList.toggle('np-open', open);
+  if(open){ renderNP(); bindArts(); }
+  const qb=$('#p-queue-btn'); if(qb) qb.classList.toggle('on', open);
+}
+function renderNP(){
+  const body=$('#np-body'); if(!body) return;
+  if(!state.current){ body.innerHTML=`<p class="np-empty">${t('np_empty')}</p>`; return; }
+  const {t:tr,country:c}=state.current;
+  const key=state.current.key;
+  const hue=hashHue(tr.t);
+  const nextKeys=[];
+  if(state.queue.length){ for(let i=1;i<state.queue.length;i++){ const k=state.queue[(state.idx+i)%state.queue.length]; if(k) nextKeys.push(k); if(nextKeys.length>=12) break; } }
+  const lines=state.lang==='fa'?tr.story:`“${tr.t}” by ${tr.a} — from the album “${tr.al}” (${tr.y}). Streamed ${tr.p} times, it is one of the defining tracks of ${c.en}.`;
+  body.innerHTML=`
+    <div class="np-artwrap" style="--np-h:${hue}">${artHTML(key,{t:tr,c})}</div>
+    <div class="np-title">${esc(tr.t)}</div>
+    <div class="np-artist">${esc(tr.a)}</div>
+    <button class="np-country" onclick="openCountry('${c.id}')">${c.flag} ${esc(cName(c))} • ★ ${mlScore(tr.s)}</button>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-ghost btn-sm" onclick="toggleFavKey('${enc(key)}')">${icon('heart','sm')}${state.favorites.includes(key)?t('liked_songs'):t('tab_liked')}</button>
+      <button class="btn btn-ghost btn-sm" onclick="addToPlaylistFlow('${enc(key)}')">${icon('plus','sm')}</button>
+      <button class="btn btn-ghost btn-sm" onclick="showStory('${enc(key)}')">${icon('book','sm')}</button>
+    </div>
+    <div class="np-sec"><h4>${t('about')}</h4><p class="np-about">${esc(lines)}</p></div>
+    <div class="np-sec"><h4>${t('dna_title')} — ${esc(cName(c))}</h4>
+      ${DNA_KEYS.map(k=>`<div class="dna-row" style="margin-bottom:8px"><label style="width:96px;font-size:12px">${dnaLabel(k)}</label><div class="bar"><i style="width:${c.dna[k]}%"></i></div><b style="width:28px;font-size:12px">${c.dna[k]}</b></div>`).join('')}
+    </div>
+    <div class="np-sec"><h4>${t('up_next')}</h4>
+      <div style="display:flex;flex-direction:column;gap:2px">
+      ${nextKeys.length?nextKeys.map((k,i)=>{
+        const g=getByKey(k); if(!g) return '';
+        return `<button class="np-queue-item" onclick="playQueueOffset(${i+1})">${artHTML(k,{t:g.t,c:g.c})}<span style="flex:1;min-width:0"><b>${esc(g.t.t)}</b><span>${esc(g.t.a)}</span></span><span class="ml-badge" style="font-size:10.5px;padding:4px 8px">${mlScore(g.t.s)}</span></button>`;
+      }).join(''):`<p class="np-about">${t('np_empty')}</p>`}
+      </div>
+    </div>`;
+  bindArts(body);
+}
+function playQueueOffset(off){
+  if(!state.queue.length) return;
+  const ni=(state.idx+off)%state.queue.length;
+  state.idx=ni;
+  playKey(enc(state.queue[ni]),null,{fromQueue:true,force:true});
+}
 
 // ---------- FAVORITES / STORY ----------
 function toggleFavKey(encodedKey){
   const key=dec(encodedKey); const g=getByKey(key); if(!g) return;
-  if(state.favorites.includes(key)){ state.favorites=state.favorites.filter(k=>k!==key); toast('از علاقه‌مندی‌ها حذف شد'); }
-  else { state.favorites.push(key); addXP(15); toast('❤️ به علاقه‌مندی‌ها اضافه شد! +۱۵ XP'); }
-  save();
-  const selVal = (window.CSS && CSS.escape) ? CSS.escape(key) : key.replace(/["\\]/g,'\\$&');
-  $$(`[data-favkey="${selVal}"]`).forEach(b=>{
+  if(state.favorites.includes(key)){ state.favorites=state.favorites.filter(k=>k!==key); toast(t('toast_fav_rm')); }
+  else { state.favorites.push(key); addXP(15); toast(t('toast_fav_add')); }
+  save(); renderPassport();
+  $$(`[data-favkey="${selEsc(key)}"]`).forEach(b=>{
     b.classList.toggle('liked', state.favorites.includes(key));
-    b.textContent = state.favorites.includes(key)?'❤️':'🤍';
   });
+  if(state.current && state.current.key===key){ const like=$('#p-like'); if(like) like.classList.toggle('liked', state.favorites.includes(key)); }
   if(state.view==='library') renderLibrary();
+  if($('#app').classList.contains('np-open')) renderNP();
 }
 function showStory(encodedKey){
   const g=getByKey(dec(encodedKey)); if(!g) return;
-  const {t,c}=g;
-  $('#story-title').textContent=`📖 داستان «${t.t}»`;
-  $('#story-body').innerHTML=`<p><b>${esc(t.a)}</b> • ${esc(t.al)} • ${t.y} • ${c.flag} ${c.fa}</p><p style="margin-top:10px">${esc(t.story)}</p>
-  <p style="margin-top:12px">🎧 پخش: ${t.p} بار • امتیاز موزیک‌لند: <b style="color:#fff">${mlScore(t.s)}</b></p>
-  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${platformBar('Spotify',t.s.sp,'#1db954')}${platformBar('Apple',t.s.ap,'#fa2d48')}${platformBar('SoundCloud',t.s.sc,'#ff7700')}${platformBar('Bandcamp',t.s.bc,'#629aa9')}</div>`;
+  const {t:tr,c}=g;
+  $('#story-title').textContent=(state.lang==='fa'?'📖 داستان «':'📖 The story of “')+tr.t+'”';
+  const lines=state.lang==='fa'?tr.story:`“${tr.t}” by ${tr.a} — from the album “${tr.al}” (${tr.y}). Streamed ${tr.p} times, it is one of the defining tracks of ${c.en}.`;
+  $('#story-body').innerHTML=`<p><b>${esc(tr.a)}</b> • ${esc(tr.al)} • ${tr.y} • ${c.flag} ${esc(cName(c))}</p><p style="margin-top:10px">${esc(lines)}</p>
+  <p style="margin-top:12px">${tf('story_stats',{p:tr.p,s:mlScore(tr.s)})}</p>
+  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${platformBar('Spotify',tr.s.sp,'#1db954')}${platformBar('Apple',tr.s.ap,'#fa2d48')}${platformBar('SoundCloud',tr.s.sc,'#ff7700')}${platformBar('Bandcamp',tr.s.bc,'#629aa9')}</div>`;
   $('#story-modal').classList.add('open');
 }
 function closeModal(id){ const m=$('#'+id); if(m) m.classList.remove('open'); }
@@ -619,38 +1028,46 @@ function openRoulette(){
   $('#roulette-modal').classList.add('open');
   const flagEl=$('#roulette-flag'), nameEl=$('#roulette-name'), goBtn=$('#roulette-go');
   flagEl.classList.add('spin'); goBtn.style.display='none';
-  let n=0, final=null;
+  let n=0;
   const iv=setInterval(()=>{
     const c=COUNTRIES[Math.floor(Math.random()*COUNTRIES.length)];
-    flagEl.textContent=c.flag; nameEl.textContent=c.fa;
+    flagEl.textContent=c.flag; nameEl.textContent=cName(c);
     if(++n>14){
       clearInterval(iv); flagEl.classList.remove('spin');
-      final=COUNTRIES[Math.floor(Math.random()*COUNTRIES.length)];
-      flagEl.textContent=final.flag; nameEl.textContent=final.fa+' — '+final.tracks[0].t;
-      goBtn.onclick=()=>{ closeModal('roulette-modal'); openCountry(final.id); };
+      const fin=COUNTRIES[Math.floor(Math.random()*COUNTRIES.length)];
+      flagEl.textContent=fin.flag; nameEl.textContent=cName(fin)+' — '+fin.tracks[0].t;
+      goBtn.onclick=()=>{ closeModal('roulette-modal'); openCountry(fin.id); };
       goBtn.style.display='inline-flex';
+      toast(tf('toast_roulette',{c:cName(fin)}));
     }
   },90);
 }
 
 // ---------- SEARCH ----------
-function doSearch(q){
-  q=q.trim().toLowerCase(); const box=$('#search-results'); if(!box) return;
+function doSearch(qv){
+  const q=(qv||'').trim().toLowerCase(); const box=$('#search-results'); if(!box) return;
   if(!q){ box.classList.remove('open'); return; }
   const cs=COUNTRIES.filter(c=> c.fa.includes(q)||c.en.toLowerCase().includes(q)).slice(0,4);
-  const ts=allTracks().filter(t=> t.t.toLowerCase().includes(q)||t.a.toLowerCase().includes(q)).slice(0,5);
+  const ts=allTracks().filter(x=> x.t.toLowerCase().includes(q)||x.a.toLowerCase().includes(q)).slice(0,5);
   const as=allArtists().filter(a=> a.n.toLowerCase().includes(q)).slice(0,4);
   let html='';
-  cs.forEach(c=> html+=`<div class="sr-item" onclick="openCountry('${c.id}');document.getElementById('search-results').classList.remove('open')"><span style="font-size:22px">${c.flag}</span><div><b>${c.fa}</b><small>کشور • ${c.en}</small></div></div>`);
-  ts.forEach(t=> html+=`<div class="sr-item" onclick="playByTitle('${t.country.id}','${enc(t.t)}');document.getElementById('search-results').classList.remove('open')"><span>🎵</span><div><b>${esc(t.t)}</b><small>${esc(t.a)} • ${t.country.fa}</small></div></div>`);
-  as.forEach(a=> html+=`<div class="sr-item" onclick="openCountry('${a.country.id}');document.getElementById('search-results').classList.remove('open')"><span>🎤</span><div><b>${esc(a.n)}</b><small>هنرمند • ${a.country.fa}</small></div></div>`);
-  box.innerHTML=html||`<div class="sr-item">چیزی پیدا نشد 😕</div>`;
-  box.classList.add('open');
+  cs.forEach(c=> html+=`<div class="sr-item" onclick="openCountry('${c.id}');document.getElementById('search-results').classList.remove('open')"><span style="font-size:24px">${c.flag}</span><div><b>${esc(cName(c))}</b><small>${state.lang==='fa'?'کشور':'Country'} • ${c.en}</small></div></div>`);
+  ts.forEach(x=>{ const key=keyOf(x.country.id,x.t); html+=`<div class="sr-item" onclick="playByTitle('${x.country.id}','${enc(x.t)}');document.getElementById('search-results').classList.remove('open')">${artHTML(key,{t:x,c:x.country})}<div><b>${esc(x.t)}</b><small>${esc(x.a)} • ${esc(cName(x.country))}</small></div></div>`; });
+  as.forEach(a=> html+=`<div class="sr-item" onclick="openCountry('${a.country.id}');document.getElementById('search-results').classList.remove('open')">${avatarHTML(a.n)}<div><b>${esc(a.n)}</b><small>${state.lang==='fa'?'هنرمند':'Artist'} • ${esc(cName(a.country))}</small></div></div>`);
+  box.innerHTML=html||`<div class="sr-item">${t('search_none')}</div>`;
+  box.classList.add('open'); bindArts(box);
 }
 $('#global-search').addEventListener('input', e=> doSearch(e.target.value));
-document.addEventListener('click', e=>{ if(!e.target.closest('.search-wrap')) $('#search-results')?.classList.remove('open'); });
+document.addEventListener('click', e=>{ if(!e.target.closest('.search-wrap')) { const b=$('#search-results'); if(b) b.classList.remove('open'); } });
 
 // ---------- INIT ----------
-save();
+state.contexts={};
+applyI18n();
 renderHome(); renderBrowse(); renderCountries(); renderSidePlaylists(); renderPassport(); renderLibrary(); renderFusion();
+syncShuffleBtn(); syncRepeatBtn(); updatePlayerUI();
 showView('home');
+bindArts();
+;
+syncShuffleBtn(); syncRepeatBtn(); updatePlayerUI();
+showView('home');
+bindArts();
