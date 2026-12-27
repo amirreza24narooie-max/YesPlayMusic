@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=38">
 </head>
 <body>
 
@@ -36,6 +36,7 @@
     <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4L11 13.2V3zM5 19h14v2H5z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none"/><rect x="17" y="4" width="3" height="16" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><polygon points="19 4 9 12 19 20 19 4" fill="currentColor" stroke="none"/><rect x="4" y="4" width="3" height="16" fill="currentColor" stroke="none"/></symbol>
@@ -189,6 +190,7 @@
         <div class="quick-grid" id="home-moods"></div>
         <div id="home-hero"></div>
         <div class="section" id="home-dailymix"></div>
+        <div class="section" id="home-recent"></div>
 
         <div class="section">
           <div class="section-head">
@@ -346,6 +348,7 @@
       <!-- FUSION -->
       <section class="view" id="view-fusion">
         <div class="page-head"><div class="eyebrow">MusicLand Original</div><h1 data-i18n="fusion_title">Fusion Lab</h1><p data-i18n="fusion_sub">Pick two countries and invent a sound that never existed before.</p></div>
+        <div id="mixlab"></div>
         <div class="fusion-pick">
           <div class="pick-card"><h3 data-i18n="country_a">Country A</h3><div class="pick-grid" id="fusion-a"></div></div>
           <div class="fusion-x">×</div>
@@ -505,8 +508,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=37"></script>
-<script src="app.js?v=37"></script>
+<script src="data.js?v=38"></script>
+<script src="app.js?v=38"></script>
 <div class="install-modal" id="install-modal" onclick="if(event.target===this)closeInstall()">
   <div class="install-card">
     <button class="install-x" onclick="closeInstall()" aria-label="Close">✕</button>

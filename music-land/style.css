@@ -930,3 +930,19 @@ body,button,a,input,select,textarea,label,[role="button"]{touch-action:manipulat
 .lyrics-box{max-height:300px;overflow-y:auto;padding-inline-end:6px}
 .lyrics-box p{margin:0 0 7px;font-size:14.5px;line-height:1.65;color:var(--muted);transition:color .3s,transform .3s}
 .lyrics-box p.active{color:#fff;font-weight:700;transform:scale(1.015)}
+
+/* ===== v38: offline downloads, Mix Lab, Jump back in ===== */
+*{ -webkit-tap-highlight-color:transparent }
+::selection{ background:var(--pink); color:#fff }
+.track-list{ content-visibility:auto; contain-intrinsic-size:auto 700px }
+.recent-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+@media (min-width:900px){ .recent-grid{ grid-template-columns:repeat(3,minmax(0,1fr)) } }
+.recent-card{ display:flex; align-items:center; gap:10px; text-align:start; background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:12px; padding:7px 10px; color:inherit; cursor:pointer; min-width:0; transition:border-color .2s,background .2s }
+.recent-card:hover{ background:rgba(255,255,255,.1) }
+.recent-card .art{ width:44px; height:44px; flex:none }
+.recent-meta{ flex:1; min-width:0; display:flex; flex-direction:column }
+.recent-meta b{ font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.recent-meta small{ font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.recent-play{ flex:none; opacity:.85 }
+.recent-card.is-playing{ border-color:var(--pink) }
+input[type="range"].mix-range{ accent-color:var(--pink) }
