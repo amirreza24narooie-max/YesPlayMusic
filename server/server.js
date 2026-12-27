@@ -19,7 +19,11 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 8000;
 const ROOT = path.join(__dirname, '..', 'music-land');
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'db.json');
-const SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+let SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  SECRET = crypto.randomBytes(32).toString('hex');
+  console.warn('[warn] JWT_SECRET env is not set — generated an ephemeral secret. Tokens will reset on restart. Set JWT_SECRET!');
+}
 const ALLOW_DEV_OTP = process.env.ALLOW_DEV_OTP === '1' || process.env.NODE_ENV !== 'production';
 
 /* ---------- admin identity (hashes only, same scheme as the web client) ---------- */
@@ -309,4 +313,18 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('DB:', DB_PATH, '(' + db.users.length + ' users)');
   console.log('Dev OTP codes in responses:', ALLOW_DEV_OTP ? 'ON' : 'off');
   console.log('SMS provider:', process.env.KAVENEGAR_API_KEY ? 'Kavenegar' : 'mock (console)');
+  if (process.env.NODE_ENV === 'production') {
+    if (!ALLOW_DEV_OTP) console.log('[prod] dev OTP echo is OFF ✓');
+    if (!process.env.ADMIN_PASSWORD) console.warn('[warn] ADMIN_PASSWORD env not set — using the default admin password. Set it!');
+    if (!process.env.KAVENEGAR_API_KEY) console.log('[prod] tip: set KAVENEGAR_API_KEY to send real SMS codes.');
+  }
 });
+
+function gracefulShutdown(sig) {
+  console.log('Received ' + sig + ' — saving DB and closing…');
+  saveDb();
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 5000).unref();
+}
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
