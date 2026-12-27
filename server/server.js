@@ -160,6 +160,34 @@ async function handleApi(req, res, pathname) {
 
   if (pathname === '/api/health' && method === 'GET') return sendJson(res, 200, { ok: true, time: Date.now() });
 
+  // Jamendo licensed-track search. The client_id comes ONLY from the
+  // JAMENDO_CLIENT_ID env var — never hard-coded, logged, or returned.
+  if (pathname === '/api/jamendo/search' && method === 'GET') {
+    const cid = process.env.JAMENDO_CLIENT_ID || '';
+    if (!cid) return sendJson(res, 503, { error: 'jamendo_not_configured', message: 'Jamendo is not configured on the server (set JAMENDO_CLIENT_ID).' });
+    let q = '', limit = 10, offset = 0;
+    try { const u = new URL(req.url, 'http://localhost'); q = (u.searchParams.get('q') || '').trim(); limit = Math.min(50, Math.max(1, parseInt(u.searchParams.get('limit') || '10', 10) || 10)); offset = Math.max(0, parseInt(u.searchParams.get('offset') || '0', 10) || 0); } catch (e) {}
+    if (!q) return sendJson(res, 400, { error: 'q_required', message: 'Missing search query q.' });
+    const upstream = 'https://api.jamendo.com/v3.0/tracks/?client_id=' + encodeURIComponent(cid) + '&format=json&search=' + encodeURIComponent(q) + '&limit=' + limit + '&offset=' + offset + '&audioformat=mp32';
+    try {
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 9000);
+      const r = await fetch(upstream, { signal: ctrl.signal, headers: { 'Accept': 'application/json' } });
+      clearTimeout(to);
+      const j = await r.json().catch(() => null);
+      const msg = (j && j.headers && (j.headers.error_message || j.headers.error)) || '';
+      if (!j || !j.headers || j.headers.status !== 'success') {
+        return sendJson(res, 502, { error: 'jamendo_error', message: (String(msg).slice(0, 200) || ('Jamendo API HTTP ' + r.status)) });
+      }
+      const results = (Array.isArray(j.results) ? j.results : []).map(t => {
+        const out = { id: 'jamendo:' + t.id, title: t.name || '', artist: t.artist_name || '', cover: t.image || '', duration: Number(t.duration) || 0, streamUrl: t.audio || '', license: t.license_ccurl || '' };
+        if (t.audiodownload_allowed === true && t.audiodownload) out.downloadUrl = t.audiodownload;
+        return out;
+      }).filter(t => t.streamUrl);
+      return sendJson(res, 200, { ok: true, source: 'jamendo', results: results });
+    } catch (e) { return sendJson(res, 502, { error: 'jamendo_unreachable', message: 'Could not reach the Jamendo API.' }); }
+  }
+
   // Full-song source proxy: lets the web/PWA build reach the Persian
   // download-site APIs (MusicDel / ValaMusic / BeMelody / SongSara) even
   // when a browser blocks them via CORS. Allowlisted hosts only.
@@ -303,7 +331,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon'
 };
-const SHELL_PATH = '/v51'; // bump per release: stale clients cached at '/' escape to a fresh path
+const SHELL_PATH = '/v52'; // bump per release: stale clients cached at '/' escape to a fresh path
 function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname);
   if (rel === '/' || rel === '' || rel === '/index.html') {

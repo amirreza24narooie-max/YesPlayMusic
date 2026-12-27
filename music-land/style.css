@@ -986,3 +986,6 @@ input[type="range"].mix-range{ accent-color:var(--pink) }
 .md-search .auth-input{flex:1;min-width:200px}
 
 .ss-card{margin-top:14px}
+
+.srcs-toggle{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer}
+.srcs-toggle input{width:17px;height:17px;accent-color:var(--accent)}
