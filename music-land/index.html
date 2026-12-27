@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 
@@ -105,15 +105,15 @@
       <button class="user-logout" onclick="logoutUser()" aria-label="Log out"><svg class="ic sm"><use href="#i-logout"/></svg><span data-i18n="logout_account">Log out</span></button>
     </div>
     <nav class="side-nav">
-      <button data-view="home" class="active"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="nav_home">Home</span></button>
-      <button data-view="browse"><svg class="ic"><use href="#i-compass"/></svg><span data-i18n="nav_browse">Browse</span></button>
-      <button data-view="countries"><svg class="ic"><use href="#i-globe"/></svg><span data-i18n="nav_countries">Countries</span></button>
-      <button data-view="world"><svg class="ic"><use href="#i-trophy"/></svg><span data-i18n="nav_world">Top Worldwide</span></button>
-      <button data-view="chart"><svg class="ic"><use href="#i-trend"/></svg><span data-i18n="live_nav">Live Charts</span><span class="live-dot"></span></button>
-      <button data-view="venues"><svg class="ic"><use href="#i-coffee"/></svg><span data-i18n="venues_nav">Venues</span></button>
-      <button data-view="fusion"><svg class="ic"><use href="#i-flask"/></svg><span data-i18n="nav_fusion">Fusion Lab</span></button>
-      <button data-view="library"><svg class="ic"><use href="#i-library"/></svg><span data-i18n="nav_library">Your Library</span><span class="badge" id="lib-badge" style="display:none">0</span></button>
-      <button data-view="quiz"><svg class="ic"><use href="#i-gamepad"/></svg><span data-i18n="quiz_nav">Quiz Game</span></button>
+      <button data-view="home" onclick="showView('home')" class="active"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="nav_home">Home</span></button>
+      <button data-view="browse" onclick="showView('browse')"><svg class="ic"><use href="#i-compass"/></svg><span data-i18n="nav_browse">Browse</span></button>
+      <button data-view="countries" onclick="showView('countries')"><svg class="ic"><use href="#i-globe"/></svg><span data-i18n="nav_countries">Countries</span></button>
+      <button data-view="world" onclick="showView('world')"><svg class="ic"><use href="#i-trophy"/></svg><span data-i18n="nav_world">Top Worldwide</span></button>
+      <button data-view="chart" onclick="showView('chart')"><svg class="ic"><use href="#i-trend"/></svg><span data-i18n="live_nav">Live Charts</span><span class="live-dot"></span></button>
+      <button data-view="venues" onclick="showView('venues')"><svg class="ic"><use href="#i-coffee"/></svg><span data-i18n="venues_nav">Venues</span></button>
+      <button data-view="fusion" onclick="showView('fusion')"><svg class="ic"><use href="#i-flask"/></svg><span data-i18n="nav_fusion">Fusion Lab</span></button>
+      <button data-view="library" onclick="showView('library')"><svg class="ic"><use href="#i-library"/></svg><span data-i18n="nav_library">Your Library</span><span class="badge" id="lib-badge" style="display:none">0</span></button>
+      <button data-view="quiz" onclick="showView('quiz')"><svg class="ic"><use href="#i-gamepad"/></svg><span data-i18n="quiz_nav">Quiz Game</span></button>
             <button id="admin-btn" onclick="openAdmin()"><svg class="ic"><use href="#i-crown"/></svg><span data-i18n="admin_nav">Admin</span><span class="badge admin-badge" id="admin-badge" style="display:none">ADMIN</span></button>
     </nav>
 
@@ -504,8 +504,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=32"></script>
-<script src="app.js?v=32"></script>
+<script src="data.js?v=33"></script>
+<script src="app.js?v=33"></script>
 <div class="install-modal" id="install-modal" onclick="if(event.target===this)closeInstall()">
   <div class="install-card">
     <button class="install-x" onclick="closeInstall()" aria-label="Close">✕</button>

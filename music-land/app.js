@@ -274,6 +274,7 @@ let histStack=[], histIdx=-1;
 function showView(v,push=true){
   state.view=v;
   toggleSidebar(false);
+  { const _sb=$('#sidebar'); if(_sb) _sb.classList.remove('open'); const _bd=$('#side-backdrop'); if(_bd) _bd.classList.remove('open'); }
   $$('.view').forEach(el=>el.classList.remove('active'));
   const el=$('#view-'+v); if(el) el.classList.add('active');
   const map={country:'countries',results:'browse',venue:'venues',artist:'world'};
@@ -385,29 +386,46 @@ function greeting(){
 function moodTracks(id,n){
   return allTracks().filter(x=>x.country.dna[id]>=65).sort((a,b)=> b.country.dna[id]-a.country.dna[id] || b.score-a.score).slice(0,n||25);
 }
+function renderHomeHero(){
+  const heroBox=$('#home-hero'); if(!heroBox) return;
+  const dayItems=(liveData.day&&liveData.day.items)||[];
+  if(dayItems.length){
+    const it=dayItems[0], tr=it.tr;
+    heroBox.innerHTML=`<div class="hero-card" style="--hero-h:${hashHue(tr.t)}">
+      <div class="hero-art">${artHTML(it.key,{t:tr,c:null})}</div>
+      <div class="hero-body">
+        <span class="hero-eyebrow">${t('hero_top')} \u2022 ${esc(tr._src||'Live')}</span>
+        <h3>${esc(tr.t)}</h3>
+        <p>${esc(tr.a)} • ${icon('trend','xs')} ${tr.s&&tr.s.sp?tr.s.sp:''}</p>
+        <div class="hero-actions">
+          <button class="btn btn-hero-play" onclick="playKey('${enc(it.key)}','live:day')">${icon('play','sm')}${t('play')}</button>
+          <button class="btn btn-ghost" onclick="showView('chart')">${icon('trend','sm')}${t('hero_chart')}</button>
+        </div>
+      </div>
+    </div>`;
+  } else {
+    const hero=allTracks().slice().sort((a,b)=>b.score-a.score)[0];
+    if(!hero){ heroBox.innerHTML=''; return; }
+    const hk=keyOf(hero.country.id,hero.t);
+    heroBox.innerHTML=`<div class="hero-card" style="--hero-h:${hashHue(hero.t)}">
+      <div class="hero-art">${artHTML(hk,{t:hero,country:hero.country})}</div>
+      <div class="hero-body">
+        <span class="hero-eyebrow">${t('hero_top')}</span>
+        <h3>${esc(hero.t)}</h3>
+        <p>${esc(hero.a)} • ${esc(cName(hero.country))} • ${icon('trend','xs')} ${hero.score}</p>
+        <div class="hero-actions">
+          <button class="btn btn-hero-play" onclick="playKey('${enc(hk)}')">${icon('play','sm')}${t('play')}</button>
+          <button class="btn btn-ghost" onclick="showView('chart')">${icon('trend','sm')}${t('hero_chart')}</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  bindArts(heroBox);
+}
 function renderHome(){
   const gr=$('#home-greeting'); if(gr) gr.textContent=greeting();
   const gs=$('#home-greet-sub'); if(gs) gs.textContent=t('greet_sub');
-  const heroBox=$('#home-hero');
-  if(heroBox){
-    const hero=allTracks().slice().sort((a,b)=>b.score-a.score)[0];
-    if(hero){
-      const hk=keyOf(hero.country.id,hero.t);
-      heroBox.innerHTML=`<div class="hero-card" style="--hero-h:${hashHue(hero.t)}">
-        <div class="hero-art">${artHTML(hk,{t:hero,country:hero.country})}</div>
-        <div class="hero-body">
-          <span class="hero-eyebrow">${t('hero_top')}</span>
-          <h3>${esc(hero.t)}</h3>
-          <p>${esc(hero.a)} • ${esc(cName(hero.country))} • ${icon('trend','xs')} ${hero.score}</p>
-          <div class="hero-actions">
-            <button class="btn btn-hero-play" onclick="playKey('${enc(hk)}')">${icon('play','sm')}${t('play')}</button>
-            <button class="btn btn-ghost" onclick="showView('chart')">${icon('trend','sm')}${t('hero_chart')}</button>
-          </div>
-        </div>
-      </div>`;
-      bindArts(heroBox);
-    }
-  }
+  renderHomeHero();
   const usedMoodKeys=new Set(), usedMoodArts=new Set();
   const artUrlOf=k=>{ const mm=mediaCache[k]; return mm&&mm.art?mm.art:''; };
   $('#home-moods').innerHTML=MOODS.map((m,mi)=>{
@@ -1217,7 +1235,7 @@ const LIVE_PROXY={id:'live',fa:'زنده',en:'Live Charts',flag:'🌐',capital:'
 const STORE_MAP={usa:'us',uk:'gb',france:'fr',germany:'de',spain:'es',italy:'it',japan:'jp',korea:'kr',brazil:'br',argentina:'ar',mexico:'mx',india:'in',turkey:'tr',sweden:'se',netherlands:'nl',canada:'ca',australia:'au',nigeria:'ng',jamaica:'jm',greece:'gr',egypt:'eg',lebanon:'lb',pakistan:'pk',indonesia:'id',thailand:'th',portugal:'pt',norway:'no'};
 let liveRegistry=load('ml_live_reg',{});
 let liveData={day:null,week:null,month:null};
-try{ const _ld=JSON.parse(localStorage.getItem('ml_live_data')||'null'); if(_ld){ LIVE_PERIODS.forEach(p=>{ if(_ld[p]&&Array.isArray(_ld[p].items)) liveData[p]=_ld[p]; }); } }catch(e){}
+try{ const _ld=JSON.parse(localStorage.getItem('ml_live_data2')||'null'); if(_ld){ LIVE_PERIODS.forEach(p=>{ if(_ld[p]&&Array.isArray(_ld[p].items)) liveData[p]=_ld[p]; }); } }catch(e){}
 let liveLoading=false, liveFetchOk=false;
 const countryLiveCache={};
 Object.keys(liveRegistry).forEach(k=>{ const tr=liveRegistry[k]; if(tr&&!mediaCache[k]) mediaCache[k]={done:true,art:tr._cover||null,preview:tr._preview||null}; });
@@ -1230,7 +1248,7 @@ function persistLive(){
     const ks=Object.keys(liveRegistry);
     if(ks.length>500) ks.slice(0,ks.length-500).forEach(k=>delete liveRegistry[k]);
     localStorage.setItem('ml_live_reg',JSON.stringify(liveRegistry));
-    localStorage.setItem('ml_live_data',JSON.stringify(liveData));
+    localStorage.setItem('ml_live_data2',JSON.stringify(liveData));
   }catch(e){}
 }
 async function fetchJSON(url,timeoutMs){
@@ -1312,18 +1330,33 @@ async function buildLivePeriods(){
   await Promise.all([
     fetchDeezerChart(0,50,0).then(t=>{ res.dzDay=t; }).catch(()=>{}),
     fetchItunesTop('us',100).then(t=>{ res.itUS=t; }).catch(()=>{}),
+    fetchItunesTop('gb',100).then(t=>{ res.itGB=t; }).catch(()=>{}),
+    fetchItunesTop('de',100).then(t=>{ res.itDE=t; }).catch(()=>{}),
+    fetchItunesTop('fr',100).then(t=>{ res.itFR=t; }).catch(()=>{}),
+    fetchItunesTop('jp',100).then(t=>{ res.itJP=t; }).catch(()=>{}),
     Promise.all([132,116,106,152,197,165].map(gid=>fetchDeezerChart(gid,20,0).catch(()=>[])))
       .then(l=>{ res.dzGenres=l.reduce((a,b)=>a.concat(b),[]); }).catch(()=>{})
   ]);
   let built=false;
-  if(res.dzDay&&res.dzDay.length){ liveData.day={items:res.dzDay.slice(0,50),updatedAt:Date.now(),label:'Deezer'}; built=true; }
+  const dayParts=[];
+  if(res.itUS&&res.itUS.length) dayParts.push({tracks:res.itUS,weight:1.15});
+  if(res.dzDay&&res.dzDay.length) dayParts.push({tracks:res.dzDay,weight:0.9});
+  if(dayParts.length){ liveData.day={items:blendCharts(dayParts,50),updatedAt:Date.now(),label:'Apple Music'}; built=true; }
   const weekParts=[];
-  if(res.itUS&&res.itUS.length) weekParts.push({tracks:res.itUS,weight:1});
-  if(res.dzDay&&res.dzDay.length) weekParts.push({tracks:res.dzDay,weight:0.7});
+  if(res.itGB&&res.itGB.length) weekParts.push({tracks:res.itGB,weight:0.85});
+  if(res.itUS&&res.itUS.length) weekParts.push({tracks:res.itUS,weight:0.7});
+  if(res.dzDay&&res.dzDay.length) weekParts.push({tracks:res.dzDay,weight:0.8});
   if(weekParts.length){ liveData.week={items:blendCharts(weekParts,50),updatedAt:Date.now(),label:'Apple Music + Deezer'}; built=true; }
-  if(res.dzGenres&&res.dzGenres.length){ liveData.month={items:blendCharts([{tracks:res.dzGenres,weight:1}],50),updatedAt:Date.now(),label:'Deezer Genres'}; built=true; }
-  else if(liveData.week){ liveData.month={items:liveData.week.items,updatedAt:Date.now(),label:liveData.week.label}; built=true; }
-  if(!liveData.day&&liveData.week){ liveData.day={items:liveData.week.items,updatedAt:liveData.week.updatedAt,label:'Apple Music'}; built=true; }
+  const monthParts=[];
+  if(res.itUS&&res.itUS.length) monthParts.push({tracks:res.itUS,weight:0.5});
+  if(res.itGB&&res.itGB.length) monthParts.push({tracks:res.itGB,weight:0.65});
+  if(res.itDE&&res.itDE.length) monthParts.push({tracks:res.itDE,weight:0.65});
+  if(res.itFR&&res.itFR.length) monthParts.push({tracks:res.itFR,weight:0.5});
+  if(res.itJP&&res.itJP.length) monthParts.push({tracks:res.itJP,weight:0.5});
+  if(res.dzGenres&&res.dzGenres.length) monthParts.push({tracks:res.dzGenres,weight:0.55});
+  if(monthParts.length){ liveData.month={items:blendCharts(monthParts,50),updatedAt:Date.now(),label:'Apple Music Global'}; built=true; }
+  if(!liveData.day&&liveData.week){ liveData.day={items:liveData.week.items,updatedAt:Date.now(),label:'Apple Music'}; built=true; }
+  if(!liveData.month&&liveData.week){ liveData.month={items:liveData.week.items,updatedAt:Date.now(),label:liveData.week.label}; built=true; }
   computeTrends();
   persistLive();
   return built;
@@ -1350,6 +1383,7 @@ async function refreshLive(manual){
   ['#chart-refresh','#home-live-refresh'].forEach(s=>{ const b=$(s); if(b) b.classList.remove('spinning'); });
   computeTrends();
   renderLiveHome();
+  renderHomeHero();
   if(state.view==='chart') renderChart();
   if(manual) toast(ok?t('live_toast_ok'):t('live_fail'));
 }
@@ -2232,7 +2266,7 @@ function updateAdminUI(){
   if(b) b.style.display=state.isAdmin?'inline-flex':'none';
 }
 function clearLiveCache(){
-  try{ localStorage.removeItem('ml_live_data'); localStorage.removeItem('ml_live_reg'); }catch(e){}
+  try{ localStorage.removeItem('ml_live_data2'); localStorage.removeItem('ml_live_reg'); }catch(e){}
   toast(t('admin_cache_cleared'));
   renderAdmin();
 }
@@ -2377,40 +2411,47 @@ function renderArtistPage(){
   const box=$('#artist-detail'); if(!box) return;
   const req=state.artistReq;
   if(!req||!req.name){ box.innerHTML=`<div class="empty">${t('search_none')}</div>`; return; }
-  box.innerHTML=`<div class="page-head"><div class="eyebrow">Apple Music</div><h1>${esc(req.name)}</h1><p>${t('live_loading')}</p></div>`;
+  const nk=normKeyStr(req.name);
+  const cat=allTracks().filter(x=>{ const ak=normKeyStr(x.a); return ak && (ak===nk || ak.includes(nk) || nk.includes(ak)); });
+  const paint=(liveItems)=>{
+    const live=Array.isArray(liveItems)?liveItems:[];
+    const seen=new Set(cat.map(x=>normKeyStr(x.t+' '+x.a)));
+    const liveFresh=live.filter(i=>!seen.has(normKeyStr(i.tr.t+' '+i.tr.a)));
+    state.contexts['artist']=[...cat.map(x=>keyOf(x.country.id,x.t)), ...liveFresh.map(i=>i.key)];
+    const firstLive=liveFresh[0], firstCat=cat[0];
+    const total=cat.length+liveFresh.length;
+    if(!total){ box.innerHTML=`<div class="page-head"><div class="eyebrow">Apple Music</div><h1>${esc(req.name)}</h1></div><div class="empty">${t('search_none')}</div>`; return; }
+    const heroKey=firstLive?firstLive.key:keyOf(firstCat.country.id,firstCat.t);
+    const heroTr=firstLive?firstLive.tr:{t:firstCat.t,a:firstCat.a};
+    const genre=(firstLive&&firstLive.tr._genre)||(firstCat&&firstCat.country.genres&&firstCat.country.genres[0]?genreName(firstCat.country.genres[0]):'');
+    box.innerHTML=`
+      <button class="see-all" onclick="goBack()"><svg class="ic sm flip"><use href="#i-chev-l"/></svg><span>${t('back')}</span></button>
+      <div class="artist-hero card">
+        <div class="artist-hero-art">${artHTML(heroKey,{t:heroTr,c:firstCat?firstCat.country:null})}</div>
+        <div class="artist-hero-meta"><div class="eyebrow">${esc(genre)}</div><h1>${esc(req.name)}</h1><p>${total} ${t('songs')}</p>
+        <button class="btn btn-primary" onclick="playKey('${enc(heroKey)}','artist')">${icon('play','sm')}${t('play_all')}</button></div>
+      </div>
+      <div class="track-list" style="margin-top:18px">${cat.map(x=>rowFor(x)).join('')}${liveFresh.map(it=>liveRow(it,{ctx:'artist'})).join('')}</div>`;
+    bindArts(box);
+  };
+  paint(null);
   (async()=>{
-    let items=[], artistMeta=null;
+    let live=[];
     try{
       let res=[];
       if(req.id){
         const j=await fetchJSON('https://itunes.apple.com/lookup?id='+req.id+'&entity=song');
         const all=(j&&j.results)||[];
-        artistMeta=all.find(r=>r.wrapperType==='artist')||null;
         res=all.filter(r=>r.trackId&&r.kind==='song');
       } else {
         const all=await fetchItunesSearch(req.name,30);
-        const nk=normKeyStr(req.name);
-        res=all.filter(r=>normKeyStr(r.artistName).includes(nk)||nk.includes(normKeyStr(r.artistName)));
+        const nk2=normKeyStr(req.name);
+        res=all.filter(r=>normKeyStr(r.artistName).includes(nk2)||nk2.includes(normKeyStr(r.artistName)));
       }
-      items=res.slice(0,25).map((r,i)=>itSearchTrack(r,i+1));
-    }catch(e){ items=[]; }
+      live=res.slice(0,25).map((r,i)=>itSearchTrack(r,i+1));
+    }catch(e){ live=[]; }
     if(state.artistReq!==req) return;
-    if(!items.length){
-      box.innerHTML=`<div class="page-head"><div class="eyebrow">Apple Music</div><h1>${esc(req.name)}</h1></div><div class="empty">${t('search_none')}</div>`;
-      return;
-    }
-    state.contexts['artist']=items.map(i=>i.key);
-    const top=items[0].tr;
-    const genre=(artistMeta&&artistMeta.primaryGenreName)||top._genre||'';
-    box.innerHTML=`
-      <button class="see-all" onclick="goBack()"><svg class="ic sm flip"><use href="#i-chev-l"/></svg><span>${t('back')}</span></button>
-      <div class="artist-hero card">
-        <div class="artist-hero-art">${artHTML(items[0].key,{t:top,c:null})}</div>
-        <div class="artist-hero-meta"><div class="eyebrow">${esc(genre)}</div><h1>${esc(req.name)}</h1><p>${items.length} ${t('songs')} • Apple Music</p>
-        <button class="btn btn-primary" onclick="playKey('${enc(items[0].key)}','artist')">${icon('play','sm')}${t('play_all')}</button></div>
-      </div>
-      <div class="track-list" style="margin-top:18px">${items.map(it=>liveRow(it,{ctx:'artist'})).join('')}</div>`;
-    bindArts(box);
+    paint(live);
   })();
 }
 
@@ -2670,7 +2711,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='32';
+const SHELL_VER='33';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{

@@ -889,3 +889,9 @@ body::before{background:
 
 /* ===== v32: full-song source badge ===== */
 .p-src{font-size:9.5px;font-weight:900;letter-spacing:1.2px;color:#fca5a5;margin-top:2px}
+
+/* ===== v33: drawer visibility gate — closed drawer can never ghost over content ===== */
+@media(max-width:900px){
+  .sidebar{visibility:hidden;transition:transform .25s var(--ease),visibility 0s linear .25s}
+  .sidebar.open{visibility:visible;transition:transform .25s var(--ease)}
+}
