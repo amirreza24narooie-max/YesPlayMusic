@@ -1087,6 +1087,7 @@ try{ const _ld=JSON.parse(localStorage.getItem('ml_live_data')||'null'); if(_ld)
 let liveLoading=false, liveFetchOk=false;
 const countryLiveCache={};
 Object.keys(liveRegistry).forEach(k=>{ const tr=liveRegistry[k]; if(tr&&!mediaCache[k]) mediaCache[k]={done:true,art:tr._cover||null,preview:tr._preview||null}; });
+const DZ_GENRE_NAMES={132:'Pop',116:'Hip-Hop/Rap',106:'Electronic',152:'Rock',85:'Alternative',144:'R&B/Soul',165:'R&B/Soul',197:'Latin',129:'Country'};
 function liveScores(rank){ const v=Math.max(55,Math.round(99-(rank-1)*0.9)); return {sp:v,ap:v,sc:v,bc:v}; }
 function normKeyStr(s){ return String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9\u0600-\u06FF\u0900-\u097F]+/g,' ').replace(/\s+/g,' ').trim().split(' feat')[0].split(' ft ')[0].split(' featuring')[0].trim(); }
 function registerLive(key,tr){ tr._key=key; liveRegistry[key]=tr; mediaCache[key]={done:true,art:tr._cover||null,preview:tr._preview||null}; }
@@ -1108,16 +1109,16 @@ async function fetchJSON(url,timeoutMs){
     return await r.json();
   }finally{ if(to) clearTimeout(to); }
 }
-function dzTrack(it,rank){
+function dzTrack(it,rank,gid){
   const key='live:dz:'+it.id;
   const cover=(it.album&&(it.album.cover_big||it.album.cover_xl||it.album.cover_medium||it.album.cover))||'';
-  const tr={t:it.title||'',a:(it.artist&&it.artist.name)||'',al:(it.album&&it.album.title)||'',y:'',d:fmtTime(it.duration||0),p:'',s:liveScores(rank),story:'',_live:true,_src:'Deezer',_cover:cover,_preview:it.preview||'',_dur:it.duration||0,_year:'',_rank:rank};
+  const tr={t:it.title||'',a:(it.artist&&it.artist.name)||'',al:(it.album&&it.album.title)||'',y:'',d:fmtTime(it.duration||0),p:'',s:liveScores(rank),story:'',_live:true,_src:'Deezer',_cover:cover,_preview:it.preview||'',_dur:it.duration||0,_year:'',_rank:rank,_genre:(gid&&DZ_GENRE_NAMES[gid])||''};
   registerLive(key,tr);
   return {key:key,tr:tr,rank:rank};
 }
 async function fetchDeezerChart(index,limit,offset){
   const j=await fetchJSON('https://api.deezer.com/chart/'+index+'/tracks?limit='+limit+'&index='+(offset||0));
-  return ((j&&j.data)||[]).map((it,i)=>dzTrack(it,(offset||0)+i+1));
+  return ((j&&j.data)||[]).map((it,i)=>dzTrack(it,(offset||0)+i+1,index));
 }
 function itTrack(e,i){
   const title=(e['im:name']&&e['im:name'].label)||'';
@@ -1132,7 +1133,7 @@ function itTrack(e,i){
   const y=String((e['im:releaseDate']&&e['im:releaseDate'].label)||'').slice(0,4);
   const id=(e.id&&e.id.attributes&&e.id.attributes['im:id'])||('slot'+i);
   const key='live:it:'+id;
-  const tr={t:title,a:artist,al:album,y:y,d:'0:30',p:'',s:liveScores(i+1),story:'',_live:true,_src:'Apple Music',_cover:cover,_preview:preview,_dur:30,_year:y,_rank:i+1};
+  const tr={t:title,a:artist,al:album,y:y,d:'0:30',p:'',s:liveScores(i+1),story:'',_live:true,_src:'Apple Music',_cover:cover,_preview:preview,_dur:30,_year:y,_rank:i+1,_genre:((e['im:genre']&&e['im:genre'].label)||'')};
   registerLive(key,tr);
   return {key:key,tr:tr,rank:i+1};
 }
@@ -1334,8 +1335,74 @@ const VENUES=[
 {id:'kids',icon:'smile',grad:'linear-gradient(135deg,#0284c7,#38bdf8)',en:'Kids & Family',fa:'کودک و خانواده',descEn:'Safe, happy, sing-along friendly tunes for little guests.',descFa:'آهنگ‌های شاد و امنِ هم‌خواندنی برای مهمان‌های کوچولو.',ranges:{energy:[45,85],dance:[40,92],acoustic:[40,95],electronic:[0,60],modern:[20,90],traditional:[0,80]},weights:{dance:.30,acoustic:.26,energy:.24,electronic:.20},genres:['پاپ','فلامنکو'],avoid:['هیپ‌هاپ','متال صنعتی','راک صنعتی','رجئتون']},
 {id:'clinic',icon:'shield',grad:'linear-gradient(135deg,#0e7490,#22d3ee)',en:'Clinic Waiting Room',fa:'سالن انتظار درمانگاه',descEn:'Soothing sound that lowers stress while people wait.',descFa:'صدایی آرامش‌بخش که استرس انتظار رو کم می‌کنه.',ranges:{energy:[0,50],dance:[0,40],acoustic:[55,100],electronic:[0,45],traditional:[10,95],modern:[0,65]},weights:{acoustic:.34,energy:.20,traditional:.16,electronic:.16,dance:.14},genres:['سنتی','جاز','تلفیقی']},
 {id:'supermarket',icon:'cart',grad:'linear-gradient(135deg,#15803d,#4ade80)',en:'Supermarket',fa:'سوپرمارکت',descEn:'Familiar, feel-good hits that keep the aisles moving.',descFa:'هیت‌های آشنا و حس‌خوب که راهروها رو روون نگه می‌دارن.',ranges:{energy:[35,72],dance:[10,68],acoustic:[30,85],electronic:[5,70],modern:[25,90],traditional:[0,85]},weights:{energy:.22,dance:.20,acoustic:.20,modern:.20,electronic:.18},genres:['پاپ','سنتی','راک']},
-{id:'office',icon:'briefcase',grad:'linear-gradient(135deg,#334155,#64748b)',en:'Office & Coworking',fa:'دفتر کار و اشتراکی',descEn:'Focus-friendly background that keeps energy steady all day.',descFa:'پس‌زمینه دوستدار تمرکز که انرژی رو تمام روز ثابت نگه می‌داره.',ranges:{energy:[22,65],dance:[0,55],acoustic:[45,95],electronic:[8,72],modern:[15,90],traditional:[0,85]},weights:{acoustic:.30,energy:.20,electronic:.20,modern:.16,dance:.14},genres:['الکترونیک','جاز','تلفیقی','پاپ']}
+{id:'office',icon:'briefcase',grad:'linear-gradient(135deg,#334155,#64748b)',en:'Office & Coworking',fa:'دفتر کار و اشتراکی',descEn:'Focus-friendly background that keeps energy steady all day.',descFa:'پس‌زمینه دوستدار تمرکز که انرژی رو تمام روز ثابت نگه می‌داره.',ranges:{energy:[22,65],dance:[0,55],acoustic:[45,95],electronic:[8,72],modern:[15,90],traditional:[0,85]},weights:{acoustic:.30,energy:.20,electronic:.20,modern:.16,dance:.14},genres:['الکترونیک','جاز','تلفیقی','پاپ']},
+{id:'nightclub',icon:'moon',grad:'linear-gradient(135deg,#312e81,#7c3aed)',en:'Nightclub',fa:'کلوپ شبانه',descEn:'Full-throttle dancefloor fuel until sunrise.',descFa:'سوخت رقص تا خود صبح با تمام قدرت.',ranges:{energy:[70,100],dance:[70,100],acoustic:[0,45],electronic:[55,100],modern:[50,100],traditional:[0,25]},weights:{dance:.34,electronic:.28,energy:.24,modern:.14},genres:['الکترونیک','رجئتون','پاپ'],avoid:['سنتی','متال صنعتی','جاز']},
+{id:'lounge',icon:'martini',grad:'linear-gradient(135deg,#4c1d95,#c026d3)',en:'Bar & Lounge',fa:'بار و لانژ',descEn:'Smooth evening cocktails, deep grooves, low lights.',descFa:'کوکتل‌های عصرگاهی، ریتم‌های عمیق، نور کم.',ranges:{energy:[30,68],dance:[10,65],acoustic:[25,85],electronic:[20,80],modern:[25,90],traditional:[0,60]},weights:{electronic:.24,acoustic:.22,modern:.22,dance:.20,energy:.12},genres:['الکترونیک','جاز','R&B'],avoid:['متال صنعتی']},
+{id:'wedding',icon:'heart',grad:'linear-gradient(135deg,#9d174d,#fda4af)',en:'Wedding Hall',fa:'تالار عروسی',descEn:'Romantic entrances, joyful first dances, all-night celebration.',descFa:'ورود رمانتیک، رقص اول شاد، جشن تا صبح.',ranges:{energy:[40,85],dance:[35,90],acoustic:[35,95],electronic:[0,65],modern:[20,95],traditional:[10,90]},weights:{acoustic:.26,dance:.24,traditional:.18,energy:.18,modern:.14},genres:['پاپ','سنتی','تلفیقی'],avoid:['متال صنعتی','راک صنعتی']},
+{id:'cinema',icon:'film',grad:'linear-gradient(135deg,#172554,#2563eb)',en:'Cinema',fa:'سینما',descEn:'Cinematic lobbies and premiere nights with a silver-screen feel.',descFa:'لابی سینما و شب‌های اکران با حس پرده نقره‌ای.',ranges:{energy:[25,75],dance:[0,70],acoustic:[30,95],electronic:[15,85],modern:[20,95],traditional:[0,85]},weights:{modern:.24,electronic:.22,acoustic:.22,energy:.18,dance:.14},genres:['الکترونیک','تلفیقی','پاپ'],avoid:['متال صنعتی']},
+{id:'airport',icon:'plane',grad:'linear-gradient(135deg,#075985,#0ea5e9)',en:'Airport & Terminal',fa:'فرودگاه و ترمینال',descEn:'Calm departures, steady arrivals, stress-free terminals.',descFa:'خروج آرام، ورود روان، ترمینال بدون استرس.',ranges:{energy:[15,62],dance:[0,55],acoustic:[40,95],electronic:[5,65],modern:[10,85],traditional:[0,85]},weights:{acoustic:.28,modern:.20,energy:.18,electronic:.18,dance:.16},genres:['تلفیقی','جاز','الکترونیک'],avoid:['متال صنعتی','رجئتون']},
+{id:'pharmacy',icon:'medical',grad:'linear-gradient(135deg,#115e59,#14b8a6)',en:'Pharmacy',fa:'داروخانه',descEn:'Gentle background that soothes while people heal and wait.',descFa:'پس‌زمینه لطیف که هنگام درمان و انتظار آرامش می‌ده.',ranges:{energy:[0,48],dance:[0,38],acoustic:[55,100],electronic:[0,45],modern:[0,60],traditional:[10,95]},weights:{acoustic:.36,energy:.22,traditional:.20,electronic:.12,dance:.10},genres:['سنتی','تلفیقی','جاز'],avoid:['متال صنعتی','هیپ‌هاپ','رجئتون']},
+{id:'jewelry',icon:'gem',grad:'linear-gradient(135deg,#92400e,#fbbf24)',en:'Jewelry Store',fa:'طلافروشی و جواهر',descEn:'Elegant sparkle for precious moments and quiet luxury.',descFa:'درخشش شیک برای لحظه‌های ارزشمند و لوکس آرام.',ranges:{energy:[20,62],dance:[0,55],acoustic:[45,98],electronic:[0,55],modern:[5,80],traditional:[15,95]},weights:{acoustic:.32,traditional:.20,modern:.18,energy:.16,electronic:.14},genres:['سنتی','جاز','شانسون'],avoid:['متال صنعتی','رجئتون','هیپ‌هاپ']},
+{id:'furniture',icon:'home',grad:'linear-gradient(135deg,#7c2d12,#b45309)',en:'Furniture & Decor',fa:'مبلمان و دکوراسیون',descEn:'Cozy home vibes that help customers picture their space.',descFa:'حس گرم خونه که مشتری رو به تصور فضاش دعوت می‌کنه.',ranges:{energy:[25,65],dance:[0,58],acoustic:[45,100],electronic:[0,55],modern:[10,85],traditional:[10,95]},weights:{acoustic:.32,traditional:.20,energy:.18,modern:.16,electronic:.14},genres:['سنتی','جاز','تلفیقی'],avoid:['متال صنعتی']},
+{id:'petshop',icon:'paw',grad:'linear-gradient(135deg,#a16207,#facc15)',en:'Pet Shop & Vet',fa:'پت‌شاپ و دامپزشکی',descEn:'Friendly tunes for furry customers and their humans.',descFa:'آهنگای دوستانه برای مشتری‌های پشمالو و آدم‌هاشون.',ranges:{energy:[35,75],dance:[25,75],acoustic:[45,95],electronic:[0,55],modern:[10,85],traditional:[0,80]},weights:{acoustic:.30,dance:.22,energy:.22,modern:.14,electronic:.12},genres:['پاپ','تلفیقی'],avoid:['متال صنعتی','راک صنعتی','هیپ‌هاپ','رجئتون']},
+{id:'carshowroom',icon:'car',grad:'linear-gradient(135deg,#0f172a,#2563eb)',en:'Car Showroom',fa:'نمایشگاه خودرو',descEn:'Sleek, modern sound for gleaming machines and test drives.',descFa:'صدای شیک و مدرن برای ماشین‌های براق و تست‌درایو.',ranges:{energy:[45,85],dance:[20,80],acoustic:[10,75],electronic:[30,92],modern:[55,100],traditional:[0,40]},weights:{modern:.28,electronic:.26,energy:.24,dance:.22},genres:['الکترونیک','پاپ','راک'],avoid:['سنتی','جاز']},
+{id:'bakery',icon:'cake',grad:'linear-gradient(135deg,#9a3412,#f97316)',en:'Bakery & Pastry',fa:'نانوایی و شیرینی‌فروشی',descEn:'Warm morning sweetness — fresh bread, fresh tunes.',descFa:'شیرینی گرم صبحگاهی — نون تازه، آهنگ تازه.',ranges:{energy:[30,68],dance:[5,62],acoustic:[55,100],electronic:[0,50],modern:[5,80],traditional:[15,95]},weights:{acoustic:.34,traditional:.22,energy:.18,modern:.14,electronic:.12},genres:['سنتی','جاز','تلفیقی'],avoid:['متال صنعتی','رجئتون']},
+{id:'beachclub',icon:'umbrella',grad:'linear-gradient(135deg,#0891b2,#f97316)',en:'Beach & Pool Club',fa:'باشگاه ساحلی و استخر',descEn:'Sun, salt and chart-toppers by the pool and shore.',descFa:'آفتاب، دریا و آهنگای روز کنار استخر و ساحل.',ranges:{energy:[50,90],dance:[45,95],acoustic:[10,75],electronic:[25,90],modern:[35,100],traditional:[0,45]},weights:{dance:.28,energy:.26,electronic:.24,modern:.22},genres:['پاپ','رجئتون','الکترونیک'],avoid:['متال صنعتی','سنتی']},
+{id:'museum',icon:'landmark',grad:'linear-gradient(135deg,#3730a3,#818cf8)',en:'Museum & Gallery',fa:'موزه و گالری',descEn:'Quiet reverence for art, history and slow walks.',descFa:'وقار آرام برای هنر، تاریخ و قدم‌های آهسته.',ranges:{energy:[5,52],dance:[0,42],acoustic:[55,100],electronic:[0,45],modern:[0,65],traditional:[15,100]},weights:{acoustic:.38,traditional:.22,energy:.16,electronic:.12,dance:.12},genres:['سنتی','تلفیقی','جاز'],avoid:['متال صنعتی','هیپ‌هاپ','رجئتون']},
+{id:'teahouse',icon:'arch',grad:'linear-gradient(135deg,#7f1d1d,#d97706)',en:'Traditional Teahouse',fa:'قهوه‌خانه سنتی',descEn:'Samovar steam and timeless Persian melodies.',descFa:'بخار سماور و ملودی‌های جاودانه ایرانی.',ranges:{energy:[25,68],dance:[0,60],acoustic:[40,100],electronic:[0,40],modern:[0,60],traditional:[55,100]},weights:{traditional:.38,acoustic:.26,energy:.16,dance:.10,electronic:.10},genres:['سنتی','تلفیقی'],avoid:['متال صنعتی','الکترونیک','رجئتون','هیپ‌هاپ']},
+{id:'university',icon:'gradcap',grad:'linear-gradient(135deg,#1e3a8a,#0d9488)',en:'University & Library',fa:'دانشگاه و کتابخانه',descEn:'Deep-focus sound for libraries, labs and late study halls.',descFa:'صدای تمرکز عمیق برای کتابخانه، آزمایشگاه و سالن مطالعه.',ranges:{energy:[18,62],dance:[0,52],acoustic:[48,98],electronic:[8,70],modern:[10,88],traditional:[0,90]},weights:{acoustic:.30,electronic:.20,energy:.18,modern:.18,dance:.14},genres:['تلفیقی','الکترونیک','جاز','سنتی'],avoid:['متال صنعتی','رجئتون']}
 ];
+const VENUE_LIVE_GENRES={cafe:['jazz','soul','acoustic','folk','classical'],restaurant:['jazz','classical','soul','folk'],boutique:['pop','soul','electronic','dance'],mall:['pop','dance','electronic','rock'],amusement:['pop','dance','latin','kids','rock'],entertainment:['electronic','dance','pop','hip-hop','hip hop'],sports:['dance','electronic','hip-hop','rock','latin'],hotel:['jazz','classical','soul','lounge','chill'],salon:['pop','soul','electronic','dance'],bookstore:['classical','acoustic','folk','jazz'],spa:['ambient','classical','acoustic','chill'],kids:['kids','children','family','pop'],clinic:['classical','acoustic','jazz'],supermarket:['pop','rock','folk','soul'],office:['lo-fi','electronic','jazz','ambient','classical'],nightclub:['dance','electronic','house'],lounge:['jazz','soul','r&b','electronic','house','lounge'],wedding:['pop','soul','r&b','latin','classical'],cinema:['soundtrack','classical','electronic','pop'],airport:['chill','acoustic','jazz','classical','ambient'],pharmacy:['classical','acoustic','jazz'],jewelry:['classical','jazz','soul'],furniture:['acoustic','folk','jazz','soul','classical'],petshop:['pop','folk','acoustic','kids'],carshowroom:['electronic','pop','rock','hip-hop'],bakery:['folk','acoustic','jazz','classical','soul'],beachclub:['dance','latin','pop','electronic','house'],museum:['classical','acoustic','jazz'],teahouse:['folk','world','classical'],university:['classical','electronic','ambient','jazz','lo-fi']};
+function estimateLiveDNA(g){
+  g=String(g||'').toLowerCase();
+  if(g.includes('dance')||g.includes('electronic')||g.includes('electro')||g.includes('house')) return {energy:88,dance:92,acoustic:15,electronic:85,traditional:0,modern:92};
+  if(g.includes('latin')||g.includes('reggaet')) return {energy:82,dance:90,acoustic:35,electronic:50,traditional:20,modern:85};
+  if(g.includes('hip')||g.includes('rap')) return {energy:78,dance:68,acoustic:25,electronic:40,traditional:0,modern:95};
+  if(g.includes('rock')||g.includes('metal')||g.includes('alternative')) return {energy:84,dance:45,acoustic:30,electronic:35,traditional:0,modern:88};
+  if(g.includes('kids')||g.includes('children')||g.includes('family')) return {energy:70,dance:75,acoustic:60,electronic:30,traditional:10,modern:70};
+  if(g.includes('jazz')||g.includes('blues')) return {energy:45,dance:40,acoustic:75,electronic:25,traditional:20,modern:60};
+  if(g.includes('classical')||g.includes('soundtrack')) return {energy:35,dance:15,acoustic:85,electronic:15,traditional:35,modern:45};
+  if(g.includes('folk')||g.includes('acoustic')||g.includes('country')) return {energy:50,dance:40,acoustic:85,electronic:10,traditional:45,modern:55};
+  if(g.includes('ambient')||g.includes('chill')||g.includes('lo-fi')||g.includes('lounge')) return {energy:30,dance:25,acoustic:70,electronic:45,traditional:15,modern:70};
+  if(g.includes('r&b')||g.includes('soul')||g.includes('funk')) return {energy:60,dance:65,acoustic:45,electronic:35,traditional:5,modern:85};
+  return {energy:68,dance:72,acoustic:35,electronic:50,traditional:5,modern:90};
+}
+function mapLiveGenre(g){
+  g=String(g||'').toLowerCase();
+  if(g.includes('dance')||g.includes('electronic')||g.includes('electro')||g.includes('house')||g.includes('ambient')) return 'الکترونیک';
+  if(g.includes('hip')||g.includes('rap')) return 'هیپ‌هاپ';
+  if(g.includes('rock')||g.includes('metal')||g.includes('alternative')) return 'راک';
+  if(g.includes('latin')||g.includes('reggaet')) return 'رجئتون';
+  if(g.includes('jazz')||g.includes('blues')) return 'جاز';
+  if(g.includes('r&b')||g.includes('soul')||g.includes('funk')) return 'R&B';
+  if(g.includes('folk')||g.includes('acoustic')||g.includes('country')||g.includes('world')) return 'سنتی';
+  if(g.includes('classical')||g.includes('soundtrack')) return 'تلفیقی';
+  if(g.includes('kids')||g.includes('children')||g.includes('family')) return 'پاپ';
+  return 'پاپ';
+}
+function liveVenueItems(venue){
+  const pool=[]; const seen={};
+  ['day','week','month'].forEach(p=>{
+    const items=(liveData[p]&&liveData[p].items)||[];
+    const cap=p==='month'?20:30;
+    items.slice(0,cap).forEach((it,idx)=>{
+      if(!it||!it.key||seen[it.key]) return;
+      seen[it.key]=1;
+      pool.push({key:it.key,tr:it.tr||{},rank:(typeof it.rank==='number')?it.rank:idx+1});
+    });
+  });
+  const kws=VENUE_LIVE_GENRES[venue.id]||[];
+  return pool.map(it=>{
+    const tr=it.tr;
+    const g=String(tr._genre||'').toLowerCase();
+    const hit=kws.some(k=>g.includes(k));
+    const match=hit?Math.round(Math.min(96,80+(32-it.rank)*0.45)):Math.round(Math.min(74,62+(32-it.rank)*0.35));
+    const pseudo={id:'live',flag:'🌐',fa:'چارت زنده',en:'Live Chart',genres:[mapLiveGenre(g)],dna:estimateLiveDNA(g)};
+    const score=(typeof tr.score==='number')?tr.score:(tr.s?mlScore(tr.s):Math.max(55,100-it.rank));
+    return {key:it.key,tr:Object.assign({},tr,{score:score}),country:pseudo,match:match};
+  });
+}
+function venueCount(venue){ return venueBaseList(venue).filter(it=>it.match>=70).length + liveVenueItems(venue).filter(it=>it.match>=70).length; }
 const VENUE_MOODS=[
  {id:'all',test:null},
  {id:'happy',test:d=>d.dance>=60&&d.energy>=58},
@@ -1380,7 +1447,8 @@ function venueBaseList(venue){
 }
 function applyVenueFilters(venue){
   const f=state.vf;
-  let list=venueBaseList(venue);
+  let list=venueBaseList(venue).slice();
+  if(f.country!=='iran'&&!(f.country==='specific'&&f.countryId)) list=list.concat(liveVenueItems(venue));
   const mood=VENUE_MOODS.find(m=>m.id===f.mood);
   if(mood&&mood.test) list=list.filter(it=>mood.test(it.country.dna));
   if(f.genre&&f.genre!=='all') list=list.filter(it=>it.country.genres.includes(f.genre));
@@ -1434,7 +1502,7 @@ function venueRow(it){
     <span class="venue-genres">${c.genres.slice(0,2).map(gg=>`<span class="genre">${esc(genreName(gg))}</span>`).join('')}</span>
     <div class="scores">${platformBar('Spotify',tr.s.sp,'#1db954')}${platformBar('Apple',tr.s.ap,'#fa2d48')}${platformBar('SoundCloud',tr.s.sc,'#ff7700')}${platformBar('Bandcamp',tr.s.bc,'#629aa9')}</div>
     <span class="track-dur">${tr.d}</span>
-    <span class="match-badge ${mcls}" title="${t('vf_minmatch')}">${match}%</span>
+    ${tr._live?`<span class="source-chip">${esc(tr._src||'Live')}</span>`:``}<span class="match-badge ${mcls}" title="${t('vf_minmatch')}">${match}%</span>
     <span class="ml-badge" title="${t('ml_score')}">${tr.score}</span>
     <div class="row-actions">
       <button class="act-btn ${isFav?'liked':''}" data-favkey="${esc(key)}" onclick="toggleFavKey('${enc(key)}')">${icon('heart')}</button>
@@ -1448,7 +1516,7 @@ function renderVenuesHome(){
   box.innerHTML=`
     <div class="page-head"><div class="eyebrow">${t('venues_eyebrow')}</div><h1>${t('venues_title')}</h1><p>${t('venues_sub')}</p></div>
     <div class="venue-grid" style="margin-top:22px">${VENUES.map(v=>{
-      const n=venueBaseList(v).filter(it=>it.match>=70).length;
+      const n=venueCount(v);
       return `<div class="venue-tile" style="background:${v.grad}" onclick="openVenue('${v.id}')">
         <span class="vi">${icon(v.icon,'xl')}</span>
         <b>${esc(venueName(v))}</b><p>${esc(venueDesc(v))}</p>
@@ -1460,7 +1528,7 @@ function renderHomeVenues(){
   const picks=['cafe','restaurant','boutique','sports','amusement','hotel','mall','spa'];
   box.innerHTML=picks.map(id=>{
     const v=getVenue(id); if(!v) return '';
-    const n=venueBaseList(v).filter(it=>it.match>=70).length;
+    const n=venueCount(v);
     return `<div class="venue-mini" style="background:${v.grad}" onclick="openVenue('${v.id}')">
       <span class="vi">${icon(v.icon)}</span>
       <div><b>${esc(venueName(v))}</b><span>${n} ${t('venue_top_tracks')}</span></div>
@@ -1476,7 +1544,7 @@ function renderVenueDetail(){
   state.contexts['venue']=items.map(it=>it.key);
   const gc={}; base.forEach(it=>it.country.genres.forEach(g=>{ gc[g]=(gc[g]||0)+1; }));
   const genreList=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
-  const strong=base.filter(it=>it.match>=85).length;
+  const strong=base.filter(it=>it.match>=85).length+liveVenueItems(v).filter(it=>it.match>=85).length;
   const top20=base.slice(0,20);
   const avgMatch=top20.length?Math.round(top20.reduce((a,b)=>a+b.match,0)/top20.length):0;
   const topGenres=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>genreName(x[0])).join(' • ');
