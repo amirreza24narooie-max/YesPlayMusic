@@ -902,3 +902,7 @@ body,button,a,input,select,textarea,label,[role="button"]{touch-action:manipulat
 .track-info{min-width:0}
 .track{max-width:100%}
 .hero-body h3{overflow-wrap:break-word}
+
+/* ===== v35: venue taste + reliable playback ===== */
+.t-play{min-width:44px;min-height:44px}
+.venue-genre-chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px}
