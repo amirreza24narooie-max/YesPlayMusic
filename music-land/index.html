@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 
@@ -101,6 +101,11 @@
       <button class="side-close" onclick="toggleSidebar(false)" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
 
+    <div class="user-chip" id="user-chip" style="display:none">
+      <span class="user-avatar" id="user-avatar">?</span>
+      <div class="user-meta"><b id="user-name"></b><span id="user-contact"></span></div>
+      <button class="user-logout" onclick="logoutUser()" aria-label="Log out"><svg class="ic sm"><use href="#i-logout"/></svg><span data-i18n="logout_account">Log out</span></button>
+    </div>
     <nav class="side-nav">
       <button data-view="home" class="active"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="nav_home">Home</span></button>
       <button data-view="browse"><svg class="ic"><use href="#i-compass"/></svg><span data-i18n="nav_browse">Browse</span></button>
@@ -150,11 +155,6 @@
       </div>
     </div>
     <button class="side-install" id="install-btn" onclick="installApp()"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="install_app">Install App</span></button>
-    <div class="user-chip" id="user-chip" style="display:none">
-      <span class="user-avatar" id="user-avatar">?</span>
-      <div class="user-meta"><b id="user-name"></b><span id="user-contact"></span></div>
-      <button class="user-logout" onclick="logoutUser()" aria-label="Log out"><svg class="ic sm"><use href="#i-logout"/></svg></button>
-    </div>
   </aside>
   <div class="side-backdrop" id="side-backdrop" onclick="toggleSidebar(false)"></div>
 
@@ -319,7 +319,10 @@
 
       <section class="view" id="view-artist"><div id="artist-detail"></div></section>
 
-      <section class="view" id="view-stats"><div id="stats-home"></div></section>
+      <section class="view" id="view-stats"><div id="stats-home"></div>
+      <button class="stats-logout-btn" id="stats-logout-btn" onclick="statsLogout(this)"><svg class="ic"><use href="#i-logout"/></svg><span data-i18n="logout_account">Log out</span></button>
+      <p class="stats-logout-hint" data-i18n="logout_hint">Switch accounts anytime — log out and sign in with another phone or email.</p>
+    </section>
 
       <section class="view" id="view-quiz"><div id="quiz-home"></div></section>
 
@@ -501,8 +504,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="data.js?v=18"></script>
+<script src="app.js?v=18"></script>
 <button class="install-fab" id="install-fab" onclick="installApp()"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="install_app">Install App</span></button>
 <div class="install-modal" id="install-modal" onclick="if(event.target===this)closeInstall()">
   <div class="install-card">
