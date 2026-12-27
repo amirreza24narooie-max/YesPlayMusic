@@ -1633,15 +1633,15 @@ async function apiFetch(path,opts){
 let deferredInstallPrompt=null;
 window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault(); deferredInstallPrompt=e;
-  const b=document.getElementById('install-btn'); if(b) b.classList.add('install-ready');
+  const b=document.getElementById('install-btn'); if(b) b.classList.add('install-ready'); const f=document.getElementById('install-fab'); if(f) f.classList.add('install-ready');
 });
 window.addEventListener('appinstalled',function(){
   deferredInstallPrompt=null; closeInstall();
-  const b=document.getElementById('install-btn'); if(b) b.style.display='none';
+  const b=document.getElementById('install-btn'); if(b) b.style.display='none'; const f=document.getElementById('install-fab'); if(f) f.style.display='none';
   toast(t('install_done'));
 });
 if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){
-  setTimeout(function(){ const b=document.getElementById('install-btn'); if(b) b.style.display='none'; },0);
+  setTimeout(function(){ const b=document.getElementById('install-btn'); if(b) b.style.display='none'; const f=document.getElementById('install-fab'); if(f) f.style.display='none'; },0);
 }
 function installApp(){
   if(deferredInstallPrompt){ promptInstallNow(); return; }
