@@ -1330,6 +1330,7 @@ function playKey(encodedKey, ctxName, opts){
   tryDownloadedPlay(key);
   kickYT(key,g); armSourceWatchdog(key); setSrcBadge(t('src_finding'));
   warmResolve(state.queue,6);
+  warmSiteSources(state.queue.slice(1,7),6);
   tryMusicDelPlay(key,g);
   tryValaPlay(key,g);
   tryBehPlay(key,g);
@@ -2021,6 +2022,40 @@ async function trySiteHunter(key,g,searchFn,label){
 function tryMusicDelPlay(key,g){ return trySiteHunter(key,g,function(q){ return musicDelSearch(q,8); },'MUSICDEL'); }
 function tryValaPlay(key,g){ return trySiteHunter(key,g,function(q){ return vmusicSearch(q); },'VALAMUSIC'); }
 function tryBehPlay(key,g){ return trySiteHunter(key,g,function(q){ return behSearch(q); },'BEHMELODY'); }
+// Auto-attach: pre-resolve full sources from the download sites for top
+// chart songs and the next songs in the queue, so their full MP3 is
+// already in the app (mediaCache) before the user taps them.
+const siteWarmInflight=new Set();
+async function warmOneSite(key){
+  if(!key||siteWarmInflight.has(key)) return;
+  if(state.current&&state.current.key===key) return; // current song: playKey hunters own it
+  const m=mediaCache[key];
+  if(m&&m.full&&m.preview) return;
+  const g=getByKey(key); if(!g) return;
+  siteWarmInflight.add(key);
+  try{
+    await tryMusicDelPlay(key,g);
+    const m2=mediaCache[key];
+    if(!(m2&&m2.full&&m2.preview)) await tryValaPlay(key,g);
+    const m3=mediaCache[key];
+    if(!(m3&&m3.full&&m3.preview)) await tryBehPlay(key,g);
+  }catch(e){}
+  siteWarmInflight.delete(key);
+}
+function warmSiteSources(keys,n){
+  try{
+    if(typeof navigator!=='undefined'&&navigator.onLine===false) return;
+    const list=(keys||[]).filter(Boolean).slice(0,n||8);
+    let idx=0;
+    const runNext=async()=>{
+      while(idx<list.length){
+        const k=list[idx++];
+        await warmOneSite(k);
+      }
+    };
+    Promise.all([runNext(),runNext()]).catch(()=>{});
+  }catch(e){}
+}
 function renderMusicDelItems(items,box){
   if(!box) return;
   if(!items.length){ box.innerHTML='<div class="empty">'+t('md_none')+'</div>'; return; }
@@ -2305,6 +2340,7 @@ async function buildLivePeriods(){
   if(!liveData.month&&liveData.week){ liveData.month={items:liveData.week.items,updatedAt:Date.now(),label:liveData.week.label}; built=true; }
   computeTrends(built);
   persistLive();
+  try{ const topKeys=[]; ['day','week'].forEach(pp=>{ const dd=liveData[pp]; if(dd&&dd.items) dd.items.slice(0,6).forEach(it=>topKeys.push(it.key)); }); warmSiteSources(topKeys.filter((v,i,a)=>a.indexOf(v)===i),10); }catch(e){}
   return built;
 }
 function isLiveStale(){
@@ -3953,7 +3989,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='49';
+const SHELL_VER='50';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{
