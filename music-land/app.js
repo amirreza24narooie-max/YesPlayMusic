@@ -2552,6 +2552,8 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
+const SHELL_VER='24';
+try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){ r.update().catch(function(){}); }).catch(function(){});
@@ -2560,6 +2562,17 @@ if('serviceWorker' in navigator){
       if(swRefreshing) return; swRefreshing=true;
       try{ if(!sessionStorage.getItem('ml_sw_reloaded')){ sessionStorage.setItem('ml_sw_reloaded','1'); location.reload(); } }catch(e){}
     });
+    try{
+      fetch('sw.js',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(txt){
+        const m=txt.match(/ml-shell-v(\d+)/);
+        if(m && m[1]!==SHELL_VER && !sessionStorage.getItem('ml_shell_healed')){
+          sessionStorage.setItem('ml_shell_healed','1');
+          const done=function(){ location.reload(); };
+          if(window.caches){ caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).then(done).catch(done); }
+          else done();
+        }
+      }).catch(function(){});
+    }catch(e){}
   }catch(e){}
 }
 renderHome(); renderBrowse(); renderCountries(); renderSidePlaylists(); renderPassport(); renderLibrary(); renderFusion();

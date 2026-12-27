@@ -724,3 +724,6 @@ body::before{background:
 /* sidebar + logo glow */
 .side-nav button.active{box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 8px 24px rgba(124,58,237,.28)}
 .side-logo .logo-badge{box-shadow:0 10px 26px rgba(236,72,153,.5)}
+
+/* ===== v24: sidebar version tag ===== */
+.side-ver{padding:2px 18px 16px;color:var(--muted2);font-size:10.5px;letter-spacing:.5px}
