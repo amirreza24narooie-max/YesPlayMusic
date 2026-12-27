@@ -630,3 +630,6 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:none;border-ra
 .stats-logout-btn:hover{background:rgba(248,113,113,.18)}
 .stats-logout-btn.armed{background:#dc2626;border-color:#dc2626;color:#fff}
 .stats-logout-hint{text-align:center;color:var(--muted);font-size:12.5px;margin:0 auto 28px;max-width:420px}
+
+/* ===== v19: Install App menu item ===== */
+.side-nav button.install-ready{background:var(--grad);color:#fff}
