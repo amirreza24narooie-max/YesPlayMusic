@@ -2578,7 +2578,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='29';
+const SHELL_VER='30';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{

@@ -864,3 +864,17 @@ body::before{background:
 .section{margin-top:30px}
 /* sidebar: calm active state instead of loud gradient */
 .side-nav button.active{background:rgba(255,255,255,.09);box-shadow:none}
+
+/* ===== v30: drawer bulletproof — flush settle, guaranteed icons, guaranteed backdrop ===== */
+@media(max-width:900px){
+  .sidebar{width:min(304px,88vw);overflow-x:hidden;transition:transform .25s var(--ease)}
+  .sidebar.open,[dir="rtl"] .sidebar.open{transform:translateX(0)!important}
+  .side-backdrop.open{z-index:125;background:rgba(4,4,10,.66)}
+}
+.side-nav button{font-size:15.5px;color:#c6c6d6}
+.side-nav button svg{width:22px;height:22px;display:block;flex-shrink:0}
+.side-nav button span[data-i18n]{flex:1;min-width:0}
+.side-close{flex-shrink:0}
+.side-logo>div{min-width:0;flex:1}
+.user-chip{min-width:0}
+.user-meta span{text-align:start}
