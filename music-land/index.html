@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>موزیک‌لند | Music Land</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="side-logo">
+      <span class="logo-badge">🎵</span>
+      <div><b>موزیک‌لند</b><small>MUSIC LAND</small></div>
+      <button class="side-close" onclick="toggleSidebar(false)">✕</button>
+    </div>
+
+    <nav class="side-nav">
+      <button data-view="home" class="active"><span class="ni">🏠</span> خانه</button>
+      <button data-view="browse"><span class="ni">🧭</span> مرور و دسته‌بندی</button>
+      <button data-view="countries"><span class="ni">🌍</span> کشورها</button>
+      <button data-view="world"><span class="ni">🏆</span> بهترین‌های جهان</button>
+      <button data-view="fusion"><span class="ni">🧪</span> آزمایشگاه فیوژن</button>
+      <button data-view="library"><span class="ni">📚</span> کتابخانه من <span class="badge" id="lib-badge" style="display:none">0</span></button>
+    </nav>
+
+    <div class="side-section">
+      <h4>کشورها بر اساس منطقه</h4>
+      <button onclick="openRegion('asia')"><span class="ni">🌏</span> آسیا</button>
+      <button onclick="openRegion('europe')"><span class="ni">🏰</span> اروپا</button>
+      <button onclick="openRegion('americas')"><span class="ni">🗽</span> آمریکا</button>
+      <button onclick="openRegion('africa')"><span class="ni">🦁</span> آفریقا</button>
+      <button onclick="openRegion('oceania')"><span class="ni">🏝️</span> اقیانوسیه</button>
+    </div>
+
+    <div class="side-section">
+      <h4>کشف سریع</h4>
+      <button onclick="openRoulette()"><span class="ni">🎡</span> چرخ شانس</button>
+      <button onclick="shufflePlay()"><span class="ni">🎲</span> پخش شانسی</button>
+      <button onclick="showView('browse')"><span class="ni">🎭</span> بر اساس حال‌وهوا</button>
+    </div>
+
+    <div class="side-section">
+      <h4>پلی‌لیست‌های من</h4>
+      <div id="side-playlists"><p class="side-empty">هنوز پلی‌لیستی نداری</p></div>
+      <button class="side-add" onclick="openCreatePlaylist()"><span class="ni">➕</span> پلی‌لیست جدید</button>
+    </div>
+
+    <div class="side-user">
+      <div class="avatar sm" style="background:var(--grad)">🎧</div>
+      <div><b>مسافر موسیقی</b><small id="side-xp">سطح ۱ • ۰ XP</small></div>
+    </div>
+  </aside>
+  <div class="side-backdrop" id="side-backdrop" onclick="toggleSidebar(false)"></div>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn burger" onclick="toggleSidebar(true)">☰</button>
+      <div class="search-wrap">
+        <div class="search-box">🔍 <input id="global-search" placeholder="جستجو: آهنگ، هنرمند، کشور..."></div>
+        <div class="search-results" id="search-results"></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-primary btn-sm" onclick="openRoulette()">🎡 چرخ شانس</button>
+        <button class="icon-btn" onclick="showView('library')" title="کتابخانه">🔔<span class="dot"></span></button>
+        <div class="avatar sm" style="background:var(--grad)">🎧</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- HOME -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div class="hero-text">
+            <div class="eyebrow">✨ دنیای موسیقی در دستان تو</div>
+            <h1>امروز چه <span class="grad">صدایی</span> دلت می‌خواد؟</h1>
+            <p>از ۳۰ کشور جهان، بهترین‌های موسیقی رو از Spotify، Apple Music، SoundCloud و Bandcamp ببین — با یه امتیاز یکپارچه.</p>
+            <div class="hero-cta">
+              <button class="btn btn-primary" onclick="showView('browse')">🧭 مرور دسته‌بندی‌ها</button>
+              <button class="btn btn-ghost" onclick="shufflePlay()">🎲 پخش شانسی</button>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="hstat"><b>۳۰</b><span>کشور</span></div>
+            <div class="hstat"><b>۱۵۰+</b><span>آهنگ</span></div>
+            <div class="hstat"><b>۴</b><span>پلتفرم</span></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><div><h2>🎭 حال‌وهوای امروزت چیه؟</h2><p>یه حال انتخاب کن، موزیک‌لند بقیه‌ش رو بلده</p></div></div>
+          <div class="mood-row" id="home-moods"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><div><h2>💎 پیشنهاد برای تو</h2><p id="reco-sub">بر اساس بهترین‌های جهان</p></div><button class="btn btn-ghost btn-sm" onclick="showView('browse')">همه دسته‌ها ←</button></div>
+          <div class="track-list" id="home-reco"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><div><h2>🌍 کشورهای منتخب</h2></div><button class="btn btn-ghost btn-sm" onclick="showView('countries')">همه ۳۰ کشور ←</button></div>
+          <div class="country-grid" id="home-countries"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head"><div><h2>🏆 بهترین‌های جهان</h2></div><button class="btn btn-ghost btn-sm" onclick="showView('world')">رتبه‌بندی کامل ←</button></div>
+          <div class="leader" id="home-top-artists"></div>
+        </div>
+
+        <div class="footer">موزیک‌لند 🎵 — دنیای موسیقی، یک کشور، یک سفر</div>
+      </section>
+
+      <!-- BROWSE -->
+      <section class="view" id="view-browse">
+        <div class="section" style="margin-top:8px">
+          <div class="section-head"><div><div class="eyebrow">مرور</div><h2>🧭 دسته‌بندی‌ها</h2><p>موسیقی رو هر جوری که دوست داری پیدا کن</p></div></div>
+
+          <h3 class="cat-title">🎭 بر اساس حال‌وهوا</h3>
+          <div class="cat-grid" id="browse-moods"></div>
+
+          <h3 class="cat-title">🎸 بر اساس ژانر</h3>
+          <div class="cat-grid" id="browse-genres"></div>
+
+          <h3 class="cat-title">🌍 بر اساس منطقه</h3>
+          <div class="cat-grid" id="browse-regions"></div>
+
+          <h3 class="cat-title">📅 بر اساس دهه</h3>
+          <div class="cat-grid" id="browse-decades"></div>
+
+          <h3 class="cat-title">📱 بر اساس پلتفرم</h3>
+          <div class="cat-grid" id="browse-platforms"></div>
+        </div>
+      </section>
+
+      <!-- RESULTS (browse filter) -->
+      <section class="view" id="view-results">
+        <div class="section" style="margin-top:8px">
+          <button class="btn btn-ghost btn-sm" onclick="showView('browse')">← بازگشت به دسته‌بندی‌ها</button>
+          <div class="section-head" style="margin-top:16px"><div><h2 id="results-title"></h2><p id="results-sub"></p></div>
+          <button class="btn btn-primary btn-sm" id="results-playall">▶ پخش همه</button></div>
+          <div class="track-list" id="results-list"></div>
+        </div>
+      </section>
+
+      <!-- COUNTRIES -->
+      <section class="view" id="view-countries">
+        <div class="section" style="margin-top:8px">
+          <div class="section-head"><div><div class="eyebrow">کاوش جهان</div><h2>🌍 همه کشورها</h2><p>یه کشور انتخاب کن و بهترین‌های موسیقی‌ش رو ببین</p></div>
+          <div class="search-box">🔍 <input id="country-search" placeholder="جستجوی کشور یا ژانر..." oninput="renderCountries()"></div>
+          </div>
+          <div class="filters">
+            <button class="chip active" data-region="all">همه</button>
+            <button class="chip" data-region="asia">آسیا</button>
+            <button class="chip" data-region="europe">اروپا</button>
+            <button class="chip" data-region="americas">آمریکا</button>
+            <button class="chip" data-region="africa">آفریقا</button>
+            <button class="chip" data-region="oceania">اقیانوسیه</button>
+          </div>
+          <div class="country-grid" id="countries-grid"></div>
+        </div>
+      </section>
+
+      <!-- COUNTRY DETAIL -->
+      <section class="view" id="view-country">
+        <div id="country-detail"></div>
+      </section>
+
+      <!-- WORLD -->
+      <section class="view" id="view-world">
+        <div class="section" style="margin-top:8px">
+          <div class="section-head"><div><div class="eyebrow">رتبه‌بندی جهانی</div><h2>🏆 بهترین‌های جهان</h2><p>هنرمندان و آهنگ‌هایی که بالاترین امتیاز رو در هر چهار پلتفرم دارن</p></div></div>
+          <div class="podium" id="world-podium"></div>
+          <div class="section">
+            <div class="section-head"><div><h2 style="font-size:20px">📈 لیدربورد هنرمندان</h2></div></div>
+            <div class="leader" id="world-leader"></div>
+          </div>
+          <div class="section">
+            <div class="section-head"><div><h2 style="font-size:20px">🎵 چارت جهانی آهنگ‌ها</h2><p>بر اساس پلتفرم موردنظرت مرتب‌سازی کن</p></div></div>
+            <div class="filters">
+              <button class="chip active" data-platform="all">امتیاز موزیک‌لند</button>
+              <button class="chip" data-platform="sp">Spotify</button>
+              <button class="chip" data-platform="ap">Apple Music</button>
+              <button class="chip" data-platform="sc">SoundCloud</button>
+              <button class="chip" data-platform="bc">Bandcamp</button>
+            </div>
+            <div class="track-list" id="world-tracks"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FUSION -->
+      <section class="view" id="view-fusion">
+        <div class="section" style="margin-top:8px">
+          <div class="section-head"><div><div class="eyebrow">نوآوری موزیک‌لند</div><h2>🧪 آزمایشگاه فیوژن</h2><p>دو کشور رو انتخاب کن تا یه صدای کاملاً جدید بسازی که قبلاً وجود نداشته!</p></div></div>
+          <div class="fusion-pick">
+            <div class="pick-card"><h3>🇦 کشور اول</h3><div class="pick-grid" id="fusion-a"></div></div>
+            <div class="fusion-x">×</div>
+            <div class="pick-card"><h3>🇧 کشور دوم</h3><div class="pick-grid" id="fusion-b"></div></div>
+          </div>
+          <div class="fusion-result" id="fusion-result"></div>
+        </div>
+      </section>
+
+      <!-- LIBRARY -->
+      <section class="view" id="view-library">
+        <div class="section" style="margin-top:8px">
+          <div class="section-head"><div><div class="eyebrow">مجموعه تو</div><h2>📚 کتابخانه من</h2></div>
+          <button class="btn btn-primary btn-sm" onclick="openCreatePlaylist()">➕ پلی‌لیست جدید</button></div>
+
+          <div class="passport" style="margin-bottom:22px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+              <div><div style="font-size:12px;letter-spacing:2px;opacity:.7">MUSIC LAND PASSPORT</div><div style="font-size:20px;font-weight:900;margin-top:4px">🎵 مسافر موسیقی</div></div>
+              <div style="text-align:center"><div style="font-size:24px;font-weight:900" id="passport-level">1</div><div style="font-size:12px;opacity:.8">سطح</div></div>
+              <div style="text-align:center"><div style="font-size:24px;font-weight:900" id="passport-xp">0</div><div style="font-size:12px;opacity:.8">XP</div></div>
+              <div style="text-align:center"><div style="font-size:24px;font-weight:900" id="passport-countries">0</div><div style="font-size:12px;opacity:.8">کشور دیده‌شده</div></div>
+              <div style="text-align:center"><div style="font-size:24px;font-weight:900" id="passport-favs">0</div><div style="font-size:12px;opacity:.8">علاقه‌مندی</div></div>
+            </div>
+            <div class="xp-bar"><i id="passport-xp-bar" style="width:0%"></i></div>
+            <div class="stamps" id="passport-stamps"></div>
+          </div>
+
+          <div class="tabs" id="lib-tabs">
+            <button class="tab active" data-ltab="favs">❤️ علاقه‌مندی‌ها</button>
+            <button class="tab" data-ltab="playlists">📋 پلی‌لیست‌ها</button>
+            <button class="tab" data-ltab="history">🕐 اخیراً پخش‌شده</button>
+          </div>
+          <div id="lib-content" style="margin-top:18px"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- PLAYER -->
+<div class="player" id="player">
+  <div class="player-in">
+    <div class="p-cover" id="p-cover">🎵</div>
+    <div class="p-info"><b id="p-title">یه آهنگ انتخاب کن</b><span id="p-artist">موزیک‌لند آماده‌ست 🎧</span></div>
+    <div class="p-controls">
+      <button class="mini-btn" id="p-prev">⏮</button>
+      <button class="p-main" id="p-play">▶</button>
+      <button class="mini-btn" id="p-next">⏭</button>
+    </div>
+    <div class="p-progress"><span id="p-cur">0:00</span><input type="range" id="p-range" min="0" max="210" value="0"><span id="p-tot">0:00</span></div>
+    <div class="p-viz"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</div>
+
+<!-- STORY MODAL -->
+<div class="modal-back" id="story-modal">
+  <div class="modal"><h3 id="story-title"></h3><div id="story-body"></div>
+  <button class="btn btn-primary" style="margin-top:18px" onclick="closeModal('story-modal')">بستن</button></div>
+</div>
+
+<!-- ROULETTE MODAL -->
+<div class="modal-back" id="roulette-modal">
+  <div class="modal" style="text-align:center">
+    <h3>🎡 چرخ شانس موسیقی</h3><p>یه کشور شانسی انتخاب می‌شه؛ آماده سفر باش!</p>
+    <div class="roulette-flag" id="roulette-flag">🌍</div>
+    <div style="font-size:20px;font-weight:900" id="roulette-name">...</div>
+    <button class="btn btn-primary" id="roulette-go" style="margin-top:18px;display:none">✈️ سفر به این کشور</button>
+    <br><button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="closeModal('roulette-modal')">بستن</button>
+  </div>
+</div>
+
+<!-- PLAYLIST MODAL -->
+<div class="modal-back" id="playlist-modal">
+  <div class="modal">
+    <h3 id="playlist-modal-title">📋 پلی‌لیست‌ها</h3>
+    <div id="playlist-modal-body"></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <input id="new-playlist-name" placeholder="نام پلی‌لیست جدید..." style="flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;color:#fff;outline:none">
+      <button class="btn btn-primary" onclick="createPlaylistFromModal()">ساختن</button>
+    </div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="closeModal('playlist-modal')">بستن</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
