@@ -1,0 +1,12 @@
+{
+  "appId": "com.musicland.app",
+  "appName": "MusicLand",
+  "webDir": "../music-land",
+  "backgroundColor": "#0a0b10",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
