@@ -411,6 +411,15 @@ function ytResolveList(title,artist,key){
   });
 }
 function ytResolve(title,artist,key){ return ytResolveList(title,artist,key).then(ids=>ids&&ids.length?ids[0]:null); }
+function parkPendingYT(id,key,tok){
+  const pk={id:id,key:key,tok:tok}; pendingYT=pk;
+  setTimeout(()=>{
+    if(pendingYT===pk && state.current && state.current.key===key){
+      pendingYT=null;
+      tryDirectAudio(key,id);
+    }
+  },4000);
+}
 function ytPlayId(id,key,tok){
   ensureYT();
   if(!ytPlayer) installYtDirect(id);
@@ -423,9 +432,9 @@ function ytPlayId(id,key,tok){
       if(state.playing){ try{ ytPlayer.playVideo(); }catch(e){} }
       setSrcBadge('FULL SONG \u2022 YOUTUBE');
       startTimer(); updatePlayerUI();
-    }catch(e){ pendingYT={id,key,tok}; }
+    }catch(e){ parkPendingYT(id,key,tok); }
   } else {
-    pendingYT={id,key,tok};
+    parkPendingYT(id,key,tok);
   }
 }
 function kickYT(key,g){
@@ -3596,7 +3605,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='43';
+const SHELL_VER='44';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{

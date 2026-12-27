@@ -908,7 +908,7 @@ body,button,a,input,select,textarea,label,[role="button"]{touch-action:manipulat
 .venue-genre-chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px}
 
 /* ===== v36: audit fixes + cinematic Now Playing ===== */
-.np-panel{position:relative}
+@media(min-width:1181px){.np-panel{position:relative}}
 .np-body{position:relative}
 .np-bg{position:absolute;top:-30px;left:-12%;right:-12%;height:440px;filter:blur(64px) saturate(1.45);opacity:.55;pointer-events:none;z-index:0}
 .np-artwrap,.np-title,.np-artist,.np-country,.np-sec,.np-actions{position:relative;z-index:1}
@@ -962,3 +962,11 @@ input[type="range"].mix-range{ accent-color:var(--pink) }
 
 /* v43: Latin titles keep LTR ellipsis inside the RTL UI */
 .track-info b,.track-info span,.p-info b,.p-info span{unicode-bidi:plaintext}
+
+
+/* v44: belt & braces — NP overlays on small screens, hero never crushes */
+@media (max-width:1180px){
+  .np-panel{position:fixed;top:0;bottom:0;inset-inline-end:0;height:100dvh}
+}
+.hero-body{min-width:0}
+.np-title{overflow-wrap:break-word}
