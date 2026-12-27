@@ -2537,7 +2537,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }
+if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}); }catch(e){} }
 renderHome(); renderBrowse(); renderCountries(); renderSidePlaylists(); renderPassport(); renderLibrary(); renderFusion();
 syncShuffleBtn(); syncRepeatBtn(); updatePlayerUI();
 ensureLive();

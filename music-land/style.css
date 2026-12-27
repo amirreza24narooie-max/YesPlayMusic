@@ -619,4 +619,4 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:none;border-ra
 .install-fab{display:none;position:fixed;bottom:calc(var(--player-h,96px) + 16px);inset-inline-end:16px;z-index:150;align-items:center;gap:9px;padding:13px 20px;border:none;border-radius:999px;background:linear-gradient(135deg,var(--pink,#ec4899),var(--violet,#8b5cf6));color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 10px 28px rgba(236,72,153,.45)}
 .install-fab:active{transform:scale(.96)}
 .install-fab.install-ready{animation:installPulse 1.8s ease-in-out infinite}
-@media(max-width:900px){.install-fab{display:flex}}
+@media(max-width:1180px){.install-fab{display:flex}}
