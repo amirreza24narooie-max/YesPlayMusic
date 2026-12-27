@@ -194,7 +194,7 @@ async function handleApi(req, res, pathname) {
   if (pathname === '/api/src-proxy' && method === 'GET') {
     let u = '';
     try { u = new URL(req.url, 'http://localhost').searchParams.get('u') || ''; } catch (e) { u = ''; }
-    const SRC_HOSTS = ['musicdel.ir', 'behmelody.in', 'vmusic.ir', 'songsara.net'];
+    const SRC_HOSTS = ['musicdel.ir', 'behmelody.in', 'vmusic.ir', 'songsara.net', 'musics-fa.com', 'upmusics.com', 'up-musics.ir', 'melodibox.app'];
     let target = null;
     try { target = new URL(u); } catch (e) { target = null; }
     if (!target || target.protocol !== 'https:' || !SRC_HOSTS.some(h => target.hostname === h || target.hostname.endsWith('.' + h))) return sendJson(res, 400, { error: 'bad_source' });
@@ -331,7 +331,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon'
 };
-const SHELL_PATH = '/v52'; // bump per release: stale clients cached at '/' escape to a fresh path
+const SHELL_PATH = '/v53'; // bump per release: stale clients cached at '/' escape to a fresh path
 function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname);
   if (rel === '/' || rel === '' || rel === '/index.html') {

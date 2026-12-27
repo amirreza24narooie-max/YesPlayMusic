@@ -169,6 +169,7 @@ node test51.js                  # خروجی: N passed, 0 failed و exit code
 - مسیر سرور `GET /api/jamendo/search?q=&limit=&offset=` — کلید `JAMENDO_CLIENT_ID` فقط از env خوانده می‌شود (در کد/لاگ/پاسخ نیست؛ روی Render یک sync:false در render.yaml دارد). خروجی: `id:"jamendo:<n>"`، title/artist/cover/duration/streamUrl/license و downloadUrl فقط اگر `audiodownload_allowed===true`. هدر `headers.status` جمِندو هم بررسی می‌شود (نه فقط HTTP).
 - فرانت: نتایج Jamendo با چیپ Jamendo و لینک مجوز CC در ردیف نمایش داده می‌شوند، مستقیم از streamUrl پخش می‌شوند و وارد مسیر شکار منبع کامل (kickYT/hunters/warming) نمی‌شوند — کلیدها `live:jam:<id>` هستند.
 - پرچم `ml_site_sources` (پیش‌فرض **خاموش**): شکارچی‌های MusicDel/ValaMusic/BeMelody، گرم‌کردن پس‌زمینه، بخش «جدیدترین‌ها» و کارت SongSara پشت همین تنظیم‌اند (تاگل در Browse، زیر بخش آهنگ کامل). وقتی خاموش است آهنگ‌های بدون منبع مجاز همان مسیر پریویو ۳۰ثانیه‌ای آی‌تونز/دیزر را می‌گیرند و بج هم صادقانه PREVIEW می‌ماند.
+- منابع وردپرسی Musicfa و UpMusic (v53) با همان آداپتور عمومی `wpRawPosts`/`wpItemFromPost` وصل‌اند (کلیدهای `live:mf:` و `live:up:`، لیبل‌های MUSICFA/UPMUSIC) و پشت همان پرچم‌اند. کارت‌های MelodiBox، iromusic و Radio Javan فقط لینک‌اند (پلتفرم‌های اپ‌محور با API عمومیِ قابل‌تأیید ندارند).
 
 ## ۱۰) مسائل باز و قدم‌های بعدی پیشنهادی
 
