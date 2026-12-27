@@ -6,7 +6,7 @@
 <title>MusicLand — Discover the World's Music</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -128,6 +128,11 @@
     <div class="side-user">
       <span class="avatar-grad">♪</span>
       <div><b data-i18n="traveler">Music Traveler</b><small id="side-xp">Level 1 • 0 XP</small></div>
+    </div>
+    <div class="user-chip" id="user-chip" style="display:none">
+      <span class="user-avatar" id="user-avatar">?</span>
+      <div class="user-meta"><b id="user-name"></b><span id="user-contact"></span></div>
+      <button class="user-logout" onclick="logoutUser()" aria-label="Log out"><svg class="ic sm"><use href="#i-logout"/></svg></button>
     </div>
   </aside>
   <div class="side-backdrop" id="side-backdrop" onclick="toggleSidebar(false)"></div>
@@ -427,9 +432,35 @@
   </div>
 </div>
 
+<div class="auth-ovl" id="auth-gate">
+  <div class="auth-card">
+    <div class="auth-brand"><span class="auth-logo"><svg class="ic xl"><use href="#i-note"/></svg></span>
+      <h1>MusicLand</h1><p data-i18n="auth_brand_sub">One world, every sound</p></div>
+    <div class="auth-tabs">
+      <button type="button" id="auth-tab-login" class="active" onclick="authTab('login')" data-i18n="auth_login">Login</button>
+      <button type="button" id="auth-tab-signup" onclick="authTab('signup')" data-i18n="auth_signup">Sign Up</button>
+    </div>
+    <form id="auth-login-form" class="auth-form" onsubmit="event.preventDefault();loginUser()">
+      <input id="li-contact" class="auth-input" data-i18n-ph="auth_contact" placeholder="Phone or email" autocomplete="username">
+      <input id="li-pass" type="password" class="auth-input" data-i18n-ph="auth_pass" placeholder="Password" autocomplete="current-password">
+      <div class="auth-err" id="login-err"></div>
+      <button class="btn btn-primary auth-submit" type="submit" data-i18n="auth_login_btn">Enter MusicLand</button>
+    </form>
+    <form id="auth-signup-form" class="auth-form" style="display:none" onsubmit="event.preventDefault();signupUser()">
+      <input id="su-name" class="auth-input" data-i18n-ph="auth_name" placeholder="Full name" autocomplete="name">
+      <input id="su-contact" class="auth-input" data-i18n-ph="auth_contact" placeholder="Phone or email" autocomplete="username">
+      <input id="su-pass" type="password" class="auth-input" data-i18n-ph="auth_pass" placeholder="Password" autocomplete="new-password">
+      <p class="auth-hint" data-i18n="auth_pass_hint">At least 6 characters</p>
+      <div class="auth-err" id="su-err"></div>
+      <button class="btn btn-primary auth-submit" type="submit" data-i18n="auth_signup_btn">Create account</button>
+    </form>
+    <button type="button" class="auth-admin-link" onclick="openAdmin()" data-i18n="auth_admin_link">I am the admin</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
