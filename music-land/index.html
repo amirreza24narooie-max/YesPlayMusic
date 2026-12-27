@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 </head>
 <body>
 
@@ -398,7 +398,7 @@
 <div class="player" id="player">
   <div class="player-left">
     <div class="art p-art" id="p-cover" data-k=""><span class="art-fallback"><span class="art-letter">♪</span></span></div>
-    <div class="p-info" onclick="toggleNP(true)" title="Now Playing"><b id="p-title" data-i18n="p_default_title">Nothing playing</b><span id="p-artist" data-i18n="p_default_sub">Pick a song to start listening</span><span id="p-src" class="p-src" style="display:none"></span></div>
+    <div class="p-info" onclick="toggleNP(true)" title="Now Playing"><b id="p-title" data-i18n="p_default_title">Nothing playing</b><span id="p-artist" data-i18n="p_default_sub">Pick a song to start listening</span><span id="p-src" class="p-src" style="display:none"></span><span id="p-sleep" class="p-src" style="display:none"></span></div>
     <button class="icon-btn ghost" id="p-like" onclick="toggleCurrentFav()" aria-label="Like"><svg class="ic"><use href="#i-heart"/></svg></button>
   </div>
   <div class="player-center">
@@ -504,8 +504,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=35"></script>
-<script src="app.js?v=35"></script>
+<script src="data.js?v=36"></script>
+<script src="app.js?v=36"></script>
 <div class="install-modal" id="install-modal" onclick="if(event.target===this)closeInstall()">
   <div class="install-card">
     <button class="install-x" onclick="closeInstall()" aria-label="Close">✕</button>
