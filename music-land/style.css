@@ -958,3 +958,7 @@ input[type="range"].mix-range{ accent-color:var(--pink) }
   .track .trend-wrap{font-size:10px}
   .track-info b{font-size:14px}
 }
+
+
+/* v43: Latin titles keep LTR ellipsis inside the RTL UI */
+.track-info b,.track-info span,.p-info b,.p-info span{unicode-bidi:plaintext}

@@ -220,6 +220,7 @@ if(audio){
   audio.addEventListener('timeupdate', ()=>{ if(state.real && audio.duration){ state.progress=audio.currentTime; paintProgress(); bumpListen(); } });
   audio.addEventListener('loadedmetadata', ()=>{
     const ck=state.current&&state.current.key;
+    if(audio.duration>0 && (state.srcKind==='yt-audio'||state.srcKind==='audius')) state.duration=audio.duration;
     if(ck && state.srcKind==='audius' && audio.duration>0 && audio.duration<45){
       if(mediaCache[ck]){ mediaCache[ck].full=false; persistMedia(); }
       const g=getByKey(ck);
@@ -333,7 +334,7 @@ function installYtDirect(firstId){
         else if(state.current && state.playing && state.yt){ try{ ytPlayer.playVideo(); }catch(err){} }
       } else if(msg.event==='onStateChange'){
         if(msg.info===0&&state.yt&&state.current) onTrackEnded();
-        else if(msg.info===1&&ytPlayer){ ytPlayer._playing=true; ytPlayer._start=Date.now(); }
+        else if(msg.info===1&&ytPlayer){ ytPlayer._playing=true; ytPlayer._start=Date.now(); state.ytOk=true; }
         else if(msg.info===2&&ytPlayer){ ytPlayer._pos=ytPlayer.getCurrentTime(); ytPlayer._playing=false; }
       } else if(msg.event==='onError'){ handleYtError(); }
       else if(msg.event==='infoDelivery'&&msg.info&&ytPlayer){
@@ -359,7 +360,7 @@ function initYTPlayer(){
           if(pendingYT && state.current && pendingYT.key===state.current.key && pendingYT.tok===playToken){ const p=pendingYT; pendingYT=null; ytPlayId(p.id,p.key,p.tok); }
           else if(state.current && state.playing && ytCache[state.current.key]){ ytPlayId(ytCache[state.current.key],state.current.key,playToken); }
         },
-        onStateChange:(e)=>{ if(state.yt && state.current && e.data===0) onTrackEnded(); },
+        onStateChange:(e)=>{ if(e.data===1) state.ytOk=true; if(state.yt && state.current && e.data===0) onTrackEnded(); },
         onError:()=>{ handleYtError(); }
       }
     });
@@ -418,6 +419,7 @@ function ytPlayId(id,key,tok){
     try{
       ytPlayer.loadVideoById(id);
       state.yt=true; state.real=false;
+      state.ytAt=Date.now(); state.ytOk=false;
       if(state.playing){ try{ ytPlayer.playVideo(); }catch(e){} }
       setSrcBadge('FULL SONG \u2022 YOUTUBE');
       startTimer(); updatePlayerUI();
@@ -443,14 +445,16 @@ function kickYT(key,g){
 function armSourceWatchdog(key){
   const w1=window.__ML_WD1||8000, w2=window.__ML_WD2||15500;
   setTimeout(()=>{
-    if(!state.current||state.current.key!==key||!state.playing||state.real||state.yt) return;
+    if(!state.current||state.current.key!==key||!state.playing||state.real) return;
+    if(state.yt){ if(!state.ytOk && state.ytAt && Date.now()-state.ytAt>6500) handleYtError(); return; }
     const m=mediaCache[key];
     if(m&&m.preview&&loadReal(key,true)) return;
     const g=getByKey(key); if(g) kickYT(key,g);
     setSrcBadge(t('src_retrying'));
   },w1);
   setTimeout(()=>{
-    if(!state.current||state.current.key!==key||!state.playing||state.real||state.yt) return;
+    if(!state.current||state.current.key!==key||!state.playing||state.real) return;
+    if(state.yt){ if(!state.ytOk && state.ytAt && Date.now()-state.ytAt>6500) handleYtError(); return; }
     toast(t('src_failed_skip'));
     if(state.repeat==='one'||!state.queue.length){ stopPlayback(); return; }
     advance(1,true);
@@ -1222,10 +1226,15 @@ function togglePlay(){
     updatePlayerUI(); syncPlayingUI(); startTimer(); return;
   }
   state.playing=!state.playing;
-  if(state.yt && ytPlayer){ try{ if(state.playing) ytPlayer.playVideo(); else ytPlayer.pauseVideo(); }catch(e){} }
-  else if(audio && state.real){
-    try{ if(state.playing){ const pr=audio.play(); if(pr&&pr.catch)pr.catch(()=>{}); } else audio.pause(); }catch(e){}
-  } else if(audio){ try{ audio.pause(); }catch(e){} }
+  if(!state.playing){
+    try{ if(audio) audio.pause(); }catch(e){}
+    if(state.yt && ytPlayer){ try{ ytPlayer.pauseVideo(); }catch(e){} }
+  } else {
+    if(state.yt && ytPlayer && state.ytOk){ try{ ytPlayer.playVideo(); }catch(e){} }
+    else if(state.yt && state.ytAt && Date.now()-state.ytAt>6500){ handleYtError(); }
+    else if(state.yt && ytPlayer){ try{ ytPlayer.playVideo(); }catch(e){} }
+    else if(audio){ try{ const pr=audio.play(); if(pr&&pr.catch)pr.catch(()=>{}); }catch(e){} }
+  }
   updatePlayerUI(); syncPlayingUI(); startTimer();
 }
 function advance(dir,auto){
@@ -3587,7 +3596,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='42';
+const SHELL_VER='43';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{
