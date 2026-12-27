@@ -281,7 +281,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon'
 };
-const SHELL_PATH = '/v28'; // bump per release: stale clients cached at '/' escape to a fresh path
+const SHELL_PATH = '/v29'; // bump per release: stale clients cached at '/' escape to a fresh path
 function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname);
   if (rel === '/' || rel === '' || rel === '/index.html') {

@@ -829,3 +829,38 @@ body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
   .p-progress input[type=range]::-webkit-slider-thumb{width:13px;height:13px}
   .content{padding-bottom:calc(var(--player-h) + var(--tabs-h) + env(safe-area-inset-bottom,0px) + 58px)}
 }
+
+/* ===== v29: declutter + flatten — kill the amateur tells ===== */
+/* flat surfaces: fills separate, borders gone (Spotify/Apple use none on cards) */
+.card,.cat-tile,.country-card,.quick-tile,.venue-tile,.venue-mini,.artist,.podium-card{border-color:transparent}
+.btn-ghost{border-color:transparent}
+/* rows breathe: actions reveal on hover/focus (desktop); touch keeps heart only */
+.row-actions{opacity:0;transition:opacity .18s}
+.track:hover .row-actions,.track:focus-within .row-actions{opacity:1}
+.track.playing .row-actions{opacity:1}
+@media(hover:none){
+  .row-actions{opacity:1}
+  .row-actions .act-btn:not(:first-child){display:none}
+}
+/* platform score bars + album only earn their space on wide screens */
+@media(max-width:1180px){.scores,.track-album{display:none}}
+@media(max-width:640px){.source-chip{display:none}}
+/* type hierarchy + card text truncation */
+.track-info span{font-size:13px}
+.cover-card{min-width:0}
+.cover-card b,.cover-card span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* mood tiles: lighter wash, calmer fallback letter (color block, not a big letter) */
+.quick-tile{background:linear-gradient(120deg,hsl(var(--mood-h,280) 52% 27%),var(--card) 74%)}
+.quick-tile .qt-art .art-letter{font-size:32px;opacity:.75}
+/* hero: bigger stage */
+.hero-art{width:168px;height:168px}
+.hero-body h3{font-size:clamp(24px,4vw,34px)}
+@media(max-width:640px){.hero-art{width:112px;height:112px}}
+/* ambience: richer mesh (no dead black), tighter section rhythm */
+body::before{background:
+  radial-gradient(1000px 540px at 88% -10%,rgba(124,58,237,.27),transparent 62%),
+  radial-gradient(820px 480px at 2% 112%,rgba(236,72,153,.20),transparent 62%),
+  radial-gradient(620px 380px at 55% 42%,rgba(245,158,11,.08),transparent 65%)}
+.section{margin-top:30px}
+/* sidebar: calm active state instead of loud gradient */
+.side-nav button.active{background:rgba(255,255,255,.09);box-shadow:none}
