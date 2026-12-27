@@ -262,7 +262,7 @@ function trackRow(t,c,i,opts){
   const isCur=state.current && state.current.key===key;
   const g={t,c};
   return `<div class="track ${isCur?'playing':''}" data-trackkey="${esc(key)}">
-    ${opts.rank!=null?`<span class="rank ${opts.rank<=3?'top':''}">${opts.rank}</span>`:`<span class="t-eq"><i></i><i></i><i></i><i></i></span>`}
+    ${opts.rank!=null?`<span class="rank ${opts.rank<=3?'top':''}">${opts.rank}</span><span class="t-eq"><i></i><i></i><i></i><i></i></span>`:`<span class="t-eq"><i></i><i></i><i></i><i></i></span>`}
     <button class="t-play" onclick="playKey('${enc(key)}'${opts.ctx?`, '${opts.ctx}'`:''})" aria-label="Play">${icon(isCur&&state.playing?'pause':'play','sm')}</button>
     ${artHTML(key,g)}
     <div class="track-info"><b>${esc(t.t)}</b><span class="artist-link" onclick="openLiveArtist('${enc(t.a)}',0)">${esc(t.a)} • ${esc(cName(c))}</span></div>
@@ -964,7 +964,7 @@ function syncPlayingUI(){
   $$('[data-trackkey]').forEach(row=>{
     const isCur=state.current && row.dataset.trackkey===state.current.key;
     row.classList.toggle('playing', !!isCur);
-    row.classList.toggle('is-playing', !!isCur);
+    row.classList.toggle('is-playing', !!(isCur&&state.playing));
     const use=row.querySelector('.t-play use, .card-play use');
     if(use) use.setAttribute('href', isCur&&state.playing ? '#i-pause' : '#i-play');
   });
@@ -1290,7 +1290,7 @@ function liveRow(item,opts){
   const isCur=state.current&&state.current.key===key;
   const isFav=state.favorites.includes(key);
   return `<div class="track ${isCur?'playing':''}" data-trackkey="${esc(key)}">
-    <span class="rank ${item.rank<=3?'top':''}">${item.rank}</span>
+    <span class="rank ${item.rank<=3?'top':''}">${item.rank}</span><span class="t-eq"><i></i><i></i><i></i><i></i></span>
     <button class="t-play" onclick="playKey('${enc(key)}'${opts.ctx?`, '${opts.ctx}'`:''})" aria-label="Play">${icon(isCur&&state.playing?'pause':'play','sm')}</button>
     ${artHTML(key,{t:tr,c:null})}
     <div class="track-info"><b>${esc(tr.t)}</b><span class="artist-link" onclick="openLiveArtist('${enc(tr.a)}',${Number(tr._artistId)||0})">${esc(tr.a)}</span></div>
@@ -2578,7 +2578,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='27';
+const SHELL_VER='28';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{

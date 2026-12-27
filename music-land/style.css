@@ -802,3 +802,30 @@ body::before{background:
 /* player: title block visibly clickable */
 .p-info{cursor:pointer}
 .p-art{cursor:pointer}
+
+/* ===== v28: Spotify/Apple micro-polish — EQ swap on ranked rows, browse tile crop, compact player ===== */
+body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
+.btn:active,.icon-btn:active{transform:scale(.95)}
+.cover-card:active{transform:scale(.975)}
+.cover-card .art{border-radius:14px}
+.rail::-webkit-scrollbar{display:none}
+/* ranked rows (charts/world): EQ bars replace the number while current — Spotify signature */
+.track.playing .rank:has(+ .t-eq){display:none}
+.track.playing:not(.is-playing) .t-eq i{animation:none;height:55%}
+/* browse category tiles: artwork cropped & tilted at the corner (Spotify Search look) */
+.cat-tile .ci{top:auto;bottom:-18px;inset-inline-end:-14px;width:92px;height:92px;transform:rotate(24deg);border-radius:10px}
+.cat-tile .ci .art{border-radius:10px;width:100%;height:100%}
+@media(max-width:900px){
+  .mobile-tabs button .ic{width:23px;height:23px}
+  .mobile-tabs button{font-size:11px}
+  .mobile-tabs button.active{color:#fff}
+  .player{padding:8px 12px;row-gap:3px}
+  .player-left .art{width:44px;height:44px}
+  .p-main{width:44px;height:44px}
+  .ctl-btn{width:34px;height:34px}
+  .p-progress{gap:8px}
+  .p-progress span{min-width:32px;font-size:10.5px}
+  .p-progress input[type=range]{height:18px}
+  .p-progress input[type=range]::-webkit-slider-thumb{width:13px;height:13px}
+  .content{padding-bottom:calc(var(--player-h) + var(--tabs-h) + env(safe-area-inset-bottom,0px) + 58px)}
+}
