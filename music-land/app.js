@@ -123,7 +123,7 @@ async function fetchMedia(key){
   try{
     const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&entity=song&limit=1');
     const j=await r.json(); const it=j && j.results && j.results[0];
-    mediaCache[key]={ done:true, art: it&&it.artworkUrl100?it.artworkUrl100.replace('100x100bb','600x600bb'):null, preview: it&&it.previewUrl?it.previewUrl:null };
+    mediaCache[key]={ done:true, art: it&&it.artworkUrl100?it.artworkUrl100.replace('100x100bb','300x300bb'):null, preview: it&&it.previewUrl?it.previewUrl:null };
   }catch(e){ mediaCache[key]={done:true}; }
   persistMedia(); applyArt(key);
   if(state.current && state.current.key===key) onMediaForCurrent(key);
@@ -131,7 +131,7 @@ async function fetchMedia(key){
 function artHTML(key,g,sizeCls){
   const h=hashHue(g.t.t), m=mediaCache[key];
   const letter=esc((g.t.a||'?').trim().charAt(0).toUpperCase()||'?');
-  return `<div class="art ${sizeCls||''} ${m&&m.art?'loaded':''}" data-k="${esc(key)}"><span class="art-fallback" style="background:linear-gradient(135deg,hsl(${h},64%,44%),hsl(${(h+55)%360},70%,28%))"><span class="art-letter">${letter}</span></span>${m&&m.art?`<img class="art-img" src="${m.art}" alt="" loading="lazy">`:''}</div>`;
+  return `<div class="art ${sizeCls||''} ${m&&m.art?'loaded':''}" data-k="${esc(key)}"><span class="art-fallback" style="background:linear-gradient(135deg,hsl(${h},64%,44%),hsl(${(h+55)%360},70%,28%))"><span class="art-letter">${letter}</span></span>${m&&m.art?`<img class="art-img" src="${m.art}" alt="" loading="lazy" decoding="async">`:''}</div>`;
 }
 function avatarHTML(name,cls){
   const h=hashHue(name);
@@ -188,12 +188,13 @@ function restartCurrent(){
 let histStack=[], histIdx=-1;
 function showView(v,push=true){
   state.view=v;
+  toggleSidebar(false);
   $$('.view').forEach(el=>el.classList.remove('active'));
   const el=$('#view-'+v); if(el) el.classList.add('active');
   const map={country:'countries',results:'browse',venue:'venues',artist:'world'};
   const navKey=map[v]||v;
   $$('button[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===navKey));
-  window.scrollTo({top:0,behavior:'smooth'});
+  try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ try{ window.scrollTo(0,0); }catch(e2){} }
   toggleSidebar(false);
   if(push){ histStack=histStack.slice(0,histIdx+1); histStack.push(v); histIdx=histStack.length-1; }
   if(v==='world') renderWorld();
@@ -1168,7 +1169,7 @@ function itTrack(e,i){
   const album=(e['im:collection']&&e['im:collection'].label)||'';
   const imgs=e['im:image']||[];
   const img=(imgs.length&&imgs[imgs.length-1].label)||'';
-  const cover=String(img).replace('170x170bb','600x600bb').replace('100x100bb','600x600bb');
+  const cover=String(img).replace('170x170bb','300x300bb').replace('100x100bb','300x300bb');
   let preview='';
   const links=e.link||[];
   for(let li=0;li<links.length;li++){ const l=links[li]; if(l.attributes&&l.attributes.rel==='enclosure'){ preview=l.attributes.href; break; } }
@@ -2204,7 +2205,7 @@ let searchToken=0;
 let searchDebT=null;
 function itSearchTrack(r,rank){
   const key='live:it:'+r.trackId;
-  const cover=String(r.artworkUrl100||'').replace('100x100bb','600x600bb');
+  const cover=String(r.artworkUrl100||'').replace('100x100bb','300x300bb');
   const sec=Math.round((r.trackTimeMillis||0)/1000);
   const yr=String(r.releaseDate||'').slice(0,4);
   const tr={t:r.trackName||'',a:r.artistName||'',al:r.collectionName||'',y:yr,d:fmtTime(sec),p:'',s:liveScores(rank),story:'',_live:true,_src:'Apple Music',_cover:cover,_preview:r.previewUrl||'',_dur:sec,_year:yr,_rank:rank,_genre:r.primaryGenreName||'',_artistId:r.artistId||0};
@@ -2578,7 +2579,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='30';
+const SHELL_VER='31';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{

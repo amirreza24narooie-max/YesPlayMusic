@@ -878,3 +878,11 @@ body::before{background:
 .side-logo>div{min-width:0;flex:1}
 .user-chip{min-width:0}
 .user-meta span{text-align:start}
+
+/* ===== v31: speed + drawer certainty (blur cost during slide animation removed on mobile) ===== */
+@media(max-width:900px){
+  .sidebar{left:auto;right:0;background:rgba(7,7,13,.97);backdrop-filter:none}
+  [dir="ltr"] .sidebar{right:auto;left:0}
+  .player{backdrop-filter:blur(10px) saturate(1.3)}
+  .topbar{backdrop-filter:blur(12px) saturate(1.3)}
+}
