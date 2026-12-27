@@ -1640,9 +1640,7 @@ window.addEventListener('appinstalled',function(){
   const b=document.getElementById('install-btn'); if(b) b.style.display='none'; const f=document.getElementById('install-fab'); if(f) f.style.display='none';
   toast(t('install_done'));
 });
-if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){
-  setTimeout(function(){ const b=document.getElementById('install-btn'); if(b) b.style.display='none'; const f=document.getElementById('install-fab'); if(f) f.style.display='none'; },0);
-}
+/* install buttons stay visible; appinstalled hides them after a real install */
 function installApp(){
   if(deferredInstallPrompt){ promptInstallNow(); return; }
   openInstallModal();
@@ -2537,7 +2535,16 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}); }catch(e){} }
+if('serviceWorker' in navigator){
+  try{
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){ r.update().catch(function(){}); }).catch(function(){});
+    let swRefreshing=false;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      if(swRefreshing) return; swRefreshing=true;
+      try{ if(!sessionStorage.getItem('ml_sw_reloaded')){ sessionStorage.setItem('ml_sw_reloaded','1'); location.reload(); } }catch(e){}
+    });
+  }catch(e){}
+}
 renderHome(); renderBrowse(); renderCountries(); renderSidePlaylists(); renderPassport(); renderLibrary(); renderFusion();
 syncShuffleBtn(); syncRepeatBtn(); updatePlayerUI();
 ensureLive();
