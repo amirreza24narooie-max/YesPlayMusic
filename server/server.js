@@ -288,11 +288,25 @@ function serveStatic(req, res, pathname) {
   if (!filePath.startsWith(ROOT)) { res.writeHead(403); return res.end('Forbidden'); }
   fs.stat(filePath, (err, st) => {
     const target = (!err && st.isDirectory()) ? path.join(filePath, 'index.html') : filePath;
-    fs.readFile(target, (e2, data) => {
-      if (e2) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not Found'); }
+    fs.stat(target, (err2, tst) => {
+      if (err2) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not Found'); }
       const ext = path.extname(target).toLowerCase();
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-      res.end(data);
+      const etag = 'W/"' + tst.size + '-' + Math.round(tst.mtimeMs) + '"';
+      const base = path.basename(target);
+      const versioned = (req.url || '').indexOf('?v=') !== -1;
+      const cc = (base === 'sw.js' || base === 'index.html') ? 'no-cache'
+        : versioned ? 'public, max-age=31536000, immutable' : 'no-cache';
+      const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'ETag': etag, 'Last-Modified': tst.mtime.toUTCString(), 'Cache-Control': cc };
+      const inm = req.headers['if-none-match'];
+      const ims = req.headers['if-modified-since'];
+      if (inm === etag || (ims && Date.parse(ims) >= Math.floor(tst.mtimeMs / 1000) * 1000)) {
+        res.writeHead(304, headers); return res.end();
+      }
+      fs.readFile(target, (e2, data) => {
+        if (e2) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not Found'); }
+        res.writeHead(200, headers);
+        res.end(data);
+      });
     });
   });
 }
