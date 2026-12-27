@@ -163,11 +163,95 @@ function onMediaForCurrent(key){
   if(!state.playing || state.real) return;
   if(state.progress<=12) loadReal(key,true);
 }
+// ---------- Full-song engine (YouTube) — official previews are 30s; YouTube gives the full track ----------
+let ytPlayer=null, ytReady=false, ytScriptStarted=false, playToken=0, pendingYT=null;
+let ytCache={}; try{ ytCache=JSON.parse(localStorage.getItem('ml_yt_cache')||'{}'); }catch(e){ ytCache={}; }
+const YT_INSTANCES=['https://inv.nadeko.net','https://yewtu.be','https://invidious.nerdvpn.de','https://vid.puffyan.us'];
+function saveYTCache(){ try{ localStorage.setItem('ml_yt_cache',JSON.stringify(ytCache)); }catch(e){} }
+function setSrcBadge(txt){ const ps=$('#p-src'); if(ps){ ps.textContent=txt||''; ps.style.display=txt?'':'none'; } }
+function ensureYT(){
+  if(window.YT && window.YT.Player){ initYTPlayer(); return; }
+  if(ytScriptStarted) return; ytScriptStarted=true;
+  try{ const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; s.async=true; document.head.appendChild(s); }catch(e){}
+}
+function initYTPlayer(){
+  if(ytPlayer || !window.YT || !window.YT.Player) return;
+  if(!document.getElementById('yt-holder')) return;
+  try{
+    ytPlayer=new YT.Player('yt-holder',{
+      width:'2',height:'2',
+      playerVars:{playsinline:1,controls:0,modestbranding:1,rel:0},
+      events:{
+        onReady:()=>{
+          ytReady=true;
+          try{ ytPlayer.setVolume(Math.round((isNaN(state.volume)?0.8:state.volume)*100)); }catch(e){}
+          if(pendingYT && state.current && pendingYT.key===state.current.key && pendingYT.tok===playToken){ const p=pendingYT; pendingYT=null; ytPlayId(p.id,p.key,p.tok); }
+          else if(state.current && state.playing && ytCache[state.current.key]){ ytPlayId(ytCache[state.current.key],state.current.key,playToken); }
+        },
+        onStateChange:(e)=>{ if(state.yt && state.current && e.data===0) onTrackEnded(); },
+        onError:()=>{
+          const ck=state.current&&state.current.key;
+          if(ck && ytCache[ck]){ delete ytCache[ck]; saveYTCache(); }
+          if(state.yt && ck){ state.yt=false; setSrcBadge(''); if(mediaCache[ck] && mediaCache[ck].preview) loadReal(ck,true); else enqueueMedia(ck); }
+        }
+      }
+    });
+  }catch(e){ ytPlayer=null; }
+}
+window.onYouTubeIframeAPIReady=initYTPlayer;
+function ytResolve(title,artist,key){
+  return new Promise(resolve=>{
+    if(ytCache[key]) return resolve(ytCache[key]);
+    ensureYT();
+    const q=encodeURIComponent(artist+' '+title+' official audio');
+    let done=false;
+    const finish=v=>{ if(!done){ done=true; resolve(v||null); } };
+    const deadline=setTimeout(()=>finish(null),3500);
+    (async()=>{
+      for(const base of YT_INSTANCES){
+        if(done) return;
+        try{
+          const r=await fetchJSON(base+'/api/v1/search?q='+q+'&type=video&fields=videoId,title',2200);
+          if(r && r.length && r[0] && r[0].videoId){ ytCache[key]=r[0].videoId; saveYTCache(); clearTimeout(deadline); finish(r[0].videoId); return; }
+        }catch(e){}
+      }
+      clearTimeout(deadline); finish(null);
+    })();
+  });
+}
+function ytPlayId(id,key,tok){
+  ensureYT();
+  if(ytPlayer && ytReady){
+    try{ if(audio) audio.pause(); }catch(e){}
+    try{
+      ytPlayer.loadVideoById(id);
+      state.yt=true; state.real=false;
+      if(state.playing){ try{ ytPlayer.playVideo(); }catch(e){} }
+      setSrcBadge('FULL SONG \u2022 YOUTUBE');
+      startTimer(); updatePlayerUI();
+    }catch(e){ pendingYT={id,key,tok}; }
+  } else {
+    pendingYT={id,key,tok};
+  }
+}
+function kickYT(key,g){
+  playToken++; const tok=playToken;
+  try{ if(ytPlayer) ytPlayer.pauseVideo(); }catch(e){}
+  state.yt=false; setSrcBadge('');
+  ensureYT();
+  ytResolve(g.t.t,g.t.a,key).then(id=>{
+    if(!id || tok!==playToken || !state.current || state.current.key!==key) return;
+    ytPlayId(id,key,tok);
+  }).catch(()=>{});
+}
+
 function startTimer(){
   clearInterval(state.timer);
   state.timer=setInterval(()=>{
     if(!state.playing || state.real) return;
-    state.progress+=1; bumpListen();
+    if(state.yt && ytPlayer){ try{ const ct=ytPlayer.getCurrentTime(); if(ct>=0) state.progress=ct; const dd=ytPlayer.getDuration(); if(dd>0) state.duration=dd; }catch(e){} }
+    else state.progress+=1;
+    bumpListen();
     if(state.progress>=state.duration){ state.progress=state.duration; paintProgress(); onTrackEnded(); return; }
     paintProgress();
   },1000);
@@ -179,7 +263,8 @@ function onTrackEnded(){
 }
 function restartCurrent(){
   state.progress=0;
-  if(state.real && audio){ try{ audio.currentTime=0; const pr=audio.play(); if(pr&&pr.catch)pr.catch(()=>{}); }catch(e){} }
+  if(state.yt && ytPlayer){ try{ ytPlayer.seekTo(0,true); ytPlayer.playVideo(); }catch(e){} }
+  else if(state.real && audio){ try{ audio.currentTime=0; const pr=audio.play(); if(pr&&pr.catch)pr.catch(()=>{}); }catch(e){} }
   else if(audio){ try{ audio.pause(); }catch(e){} }
   state.playing=true; updatePlayerUI(); paintProgress(); startTimer();
 }
@@ -852,12 +937,13 @@ function playKey(encodedKey, ctxName, opts){
   if(opts.fromQueue){ state.queue=[...state.baseQueue]; state.idx=state.queue.indexOf(key); if(state.idx<0){ buildQueue(key); } }
   else buildQueue(key);
   state.current={key, t:g.t, country:g.c};
-  state.duration=parseDur(g.t.d); state.progress=0; state.playing=true; state.real=false;
+  state.duration=parseDur(g.t.d); state.progress=0; state.playing=true; state.real=false; state.yt=false;
   state.history=[key,...state.history.filter(k=>k!==key)].slice(0,20);
   state.plays[key]=(state.plays[key]||0)+1; saveStats();
   save();
   const m=mediaCache[key];
-  if(m && m.preview) loadReal(key,true); else enqueueMedia(key);
+  if(m && m.preview && !ytCache[key]) loadReal(key,true); else enqueueMedia(key);
+  kickYT(key,g);
   if(audio){ try{ audio.dataset.key=''; }catch(e){} if(m&&m.preview){ try{audio.dataset.key=key;}catch(e){} } }
   updatePlayerUI(); startTimer(); addXP(10);
   toast(tf('toast_playing',{t:g.t.t,a:g.t.a}));
@@ -878,7 +964,8 @@ function shufflePlay(){
 function togglePlay(){
   if(!state.current){ toast(t('toast_pick')); return; }
   state.playing=!state.playing;
-  if(audio && state.real){
+  if(state.yt && ytPlayer){ try{ if(state.playing) ytPlayer.playVideo(); else ytPlayer.pauseVideo(); }catch(e){} }
+  else if(audio && state.real){
     try{ if(state.playing){ const pr=audio.play(); if(pr&&pr.catch)pr.catch(()=>{}); } else audio.pause(); }catch(e){}
   } else if(audio){ try{ audio.pause(); }catch(e){} }
   updatePlayerUI(); syncPlayingUI(); startTimer();
@@ -902,6 +989,7 @@ function prevTrack(){
 }
 function stopPlayback(){
   state.playing=false; state.progress=0;
+  if(state.yt && ytPlayer){ try{ ytPlayer.pauseVideo(); }catch(e){} }
   if(audio){ try{ audio.pause(); }catch(e){} }
   updatePlayerUI(); paintProgress(); syncPlayingUI();
 }
@@ -977,7 +1065,8 @@ $('#p-cover').addEventListener('click', ()=>toggleNP(true));
 const rangeEl=$('#p-range');
 rangeEl.addEventListener('input', e=>{
   const v=+e.target.value; state.progress=v;
-  if(state.real && audio){ try{ audio.currentTime=v; }catch(err){} }
+  if(state.yt && ytPlayer){ try{ ytPlayer.seekTo(v,true); }catch(err){} }
+  else if(state.real && audio){ try{ audio.currentTime=v; }catch(err){} }
   paintProgress();
 });
 const volEl=$('#p-vol');
@@ -985,6 +1074,7 @@ function paintVol(){ if(volEl){ volEl.value=state.volume; volEl.style.setPropert
 volEl.addEventListener('input', e=>{
   state.volume=+e.target.value;
   if(audio){ try{ audio.volume=state.volume; }catch(err){} }
+  if(ytPlayer){ try{ ytPlayer.setVolume(Math.round(state.volume*100)); }catch(err){} }
   localStorage.setItem('ml_vol', state.volume);
   volEl.style.setProperty('--fill',(state.volume*100)+'%');
 }); paintVol();
@@ -1000,7 +1090,8 @@ function seekBy(d){
   if(!state.current) return;
   const max=state.real&&audio&&audio.duration?audio.duration:state.duration;
   state.progress=Math.max(0,Math.min(max,state.progress+d));
-  if(state.real&&audio){ try{ audio.currentTime=state.progress; }catch(e){} }
+  if(state.yt&&ytPlayer){ try{ ytPlayer.seekTo(state.progress,true); }catch(e){} }
+  else if(state.real&&audio){ try{ audio.currentTime=state.progress; }catch(e){} }
   paintProgress();
 }
 
@@ -2579,7 +2670,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='31';
+const SHELL_VER='32';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{
