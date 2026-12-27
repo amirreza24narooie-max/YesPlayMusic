@@ -924,3 +924,9 @@ body,button,a,input,select,textarea,label,[role="button"]{touch-action:manipulat
 .hero-card .art-img{animation:mlKenburns 18s ease-in-out infinite alternate}
 @keyframes mlKenburns{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,1.5%)}}
 @media (prefers-reduced-motion: reduce){ .hero-card .art-img,.np-eq i{animation:none} }
+
+/* ===== v37: lyrics + daily mix + mobile NP takeover ===== */
+@media (max-width:900px){ .app.np-open .np-panel{width:100vw} }
+.lyrics-box{max-height:300px;overflow-y:auto;padding-inline-end:6px}
+.lyrics-box p{margin:0 0 7px;font-size:14.5px;line-height:1.65;color:var(--muted);transition:color .3s,transform .3s}
+.lyrics-box p.active{color:#fff;font-weight:700;transform:scale(1.015)}
