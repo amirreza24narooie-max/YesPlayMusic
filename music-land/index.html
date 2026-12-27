@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 
@@ -155,7 +155,6 @@
         <button type="button" class="theme-dot" data-theme="gold" onclick="setTheme('gold')" aria-label="Gold"></button>
       </div>
     </div>
-    <button class="side-install" id="install-btn" onclick="installApp()"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="install_app">Install App</span></button>
   </aside>
   <div class="side-backdrop" id="side-backdrop" onclick="toggleSidebar(false)"></div>
 
@@ -505,9 +504,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=20"></script>
-<script src="app.js?v=20"></script>
-<button class="install-fab" id="install-fab" onclick="installApp()"><svg class="ic"><use href="#i-phone"/></svg><span data-i18n="install_app">Install App</span></button>
+<script src="data.js?v=21"></script>
+<script src="app.js?v=21"></script>
 <div class="install-modal" id="install-modal" onclick="if(event.target===this)closeInstall()">
   <div class="install-card">
     <button class="install-x" onclick="closeInstall()" aria-label="Close">✕</button>
@@ -515,5 +513,12 @@
     <button class="install-now" id="install-now-btn" onclick="promptInstallNow()" style="display:none"><span data-i18n="install_now">Install now</span></button>
   </div>
 </div>
+<nav class="mobile-tabs" id="mobile-tabs" aria-label="Main">
+  <button data-view="home"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="nav_home">Home</span></button>
+  <button data-view="browse"><svg class="ic"><use href="#i-compass"/></svg><span data-i18n="nav_browse">Browse</span></button>
+  <button data-view="countries"><svg class="ic"><use href="#i-globe"/></svg><span data-i18n="nav_countries">Countries</span></button>
+  <button data-view="chart"><svg class="ic"><use href="#i-trend"/></svg><span data-i18n="live_nav">Live Charts</span></button>
+  <button data-view="library"><svg class="ic"><use href="#i-library"/></svg><span data-i18n="nav_library">Your Library</span></button>
+</nav>
 </body>
 </html>

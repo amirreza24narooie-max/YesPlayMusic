@@ -192,7 +192,7 @@ function showView(v,push=true){
   const el=$('#view-'+v); if(el) el.classList.add('active');
   const map={country:'countries',results:'browse',venue:'venues',artist:'world'};
   const navKey=map[v]||v;
-  $$('.side-nav button[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===navKey));
+  $$('button[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===navKey));
   window.scrollTo({top:0,behavior:'smooth'});
   toggleSidebar(false);
   if(push){ histStack=histStack.slice(0,histIdx+1); histStack.push(v); histIdx=histStack.length-1; }
@@ -208,7 +208,7 @@ function showView(v,push=true){
   if(v==='quiz') renderQuiz();
   if(v==='stats') renderStats();
 }
-$$('.side-nav button[data-view]').forEach(b=> b.addEventListener('click', ()=> showView(b.dataset.view)));
+$$('button[data-view]').forEach(b=> b.addEventListener('click', ()=> showView(b.dataset.view)));
 function goBack(){ if(histIdx>0){ histIdx--; showView(histStack[histIdx],false); } else showView('home',false); }
 function goFwd(){ if(histIdx<histStack.length-1){ histIdx++; showView(histStack[histIdx],false); } }
 function toggleSidebar(open){

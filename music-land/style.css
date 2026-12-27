@@ -633,3 +633,26 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:none;border-ra
 
 /* ===== v19: Install App menu item ===== */
 .side-nav button.install-ready{background:var(--grad);color:#fff}
+
+/* ===== v21: pro polish + mobile tab bar ===== */
+:root{--tabs-h:64px}
+::selection{background:rgba(236,72,153,.45);color:#fff}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.28);background-clip:padding-box}
+*::-webkit-scrollbar-track{background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid rgba(236,72,153,.65);outline-offset:2px}
+.side-nav button:active,.mobile-tabs button:active{transform:scale(.97)}
+.art-fallback .art-letter{text-shadow:0 3px 20px rgba(0,0,0,.5);letter-spacing:-.01em}
+.art-fallback::before{content:'♪';position:absolute;inset:0;display:grid;place-items:center;font-size:110px;line-height:1;color:rgba(255,255,255,.10);transform:rotate(-8deg)}
+.player{box-shadow:0 -14px 44px rgba(0,0,0,.5)}
+.mobile-tabs{display:none}
+@media(max-width:900px){
+  .mobile-tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:190;height:calc(var(--tabs-h) + env(safe-area-inset-bottom,0px));padding:6px 8px env(safe-area-inset-bottom,0px);background:rgba(9,9,15,.9);backdrop-filter:blur(20px) saturate(1.5);border-top:1px solid var(--line)}
+  .mobile-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;color:var(--muted);font-size:10.5px;font-weight:600;cursor:pointer;border-radius:12px;transition:color .18s,transform .12s}
+  .mobile-tabs button .ic{width:21px;height:21px}
+  .mobile-tabs button.active{color:#f9a8d4}
+  .mobile-tabs button.active .ic{color:#ec4899}
+  .player{bottom:calc(var(--tabs-h) + env(safe-area-inset-bottom,0px))}
+  .content{padding-bottom:calc(var(--player-h) + var(--tabs-h) + env(safe-area-inset-bottom,0px) + 44px)}
+}
