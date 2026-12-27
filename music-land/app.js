@@ -302,15 +302,16 @@ function moodTracks(id,n){
 function renderHome(){
   const gr=$('#home-greeting'); if(gr) gr.textContent=greeting();
   const gs=$('#home-greet-sub'); if(gs) gs.textContent=t('greet_sub');
-  const usedMoodKeys=new Set();
+  const usedMoodKeys=new Set(), usedMoodArts=new Set();
+  const artUrlOf=k=>{ const mm=mediaCache[k]; return mm&&mm.art?mm.art:''; };
   $('#home-moods').innerHTML=MOODS.map((m,mi)=>{
     const pool=moodTracks(m.id,8);
-    const top=pool.find(x=>!usedMoodKeys.has(keyOf(x.country.id,x.t)))||pool[0];
+    const top=pool.find(x=>{ const k=keyOf(x.country.id,x.t); if(usedMoodKeys.has(k)) return false; const au=artUrlOf(k); return !au||!usedMoodArts.has(au); })||pool[0];
     const key=top?keyOf(top.country.id,top.t):'';
-    if(key) usedMoodKeys.add(key);
+    if(key){ usedMoodKeys.add(key); const au=artUrlOf(key); if(au) usedMoodArts.add(au); }
     const name=state.lang==='fa'?m.fa:m.en, sub=state.lang==='fa'?m.subFa:m.subEn;
     return `<button class="quick-tile" style="--mood-h:${(mi*47)%360}" onclick="openMood('${m.id}')">
-      ${top?artHTML(key,{t:top,country:top.country,t:top}):''}
+      <div class="qt-art">${top?artHTML(key,{t:top,country:top.country,t:top}):''}</div>
       <b>${name}</b>
       <span class="qt-play" onclick="event.stopPropagation();playMoodTop('${m.id}')">${icon('play','sm')}</span>
     </button>`;
@@ -2556,7 +2557,7 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='25';
+const SHELL_VER='26';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
 if('serviceWorker' in navigator){
   try{
