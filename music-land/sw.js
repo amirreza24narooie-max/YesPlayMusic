@@ -1,5 +1,5 @@
-const CACHE = 'ml-shell-v54';
-const ASSETS = ['./', 'index.html', 'style.css?v=53', 'app.js?v=53', 'data.js?v=53', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'ml-shell-v55';
+const ASSETS = ['./', 'index.html', 'style.css?v=55', 'app.js?v=55', 'data.js?v=55', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

@@ -4099,8 +4099,26 @@ loadStats();
 apiInit();
 applySavedTheme();
 applyI18n();
-const SHELL_VER='54';
+const SHELL_VER='55';
 try{ const svEl=document.getElementById('side-ver'); if(svEl) svEl.textContent='MusicLand v'+SHELL_VER; }catch(e){}
+// ---------- shell self-heal: stale SW cache from an older shell must never pin the app ----------
+function mlShellHeal(){
+  try{
+    const prev=localStorage.getItem('ml_shell_ver');
+    if(prev===SHELL_VER) return;
+    try{ localStorage.setItem('ml_shell_ver', SHELL_VER); }catch(e){}
+    if(!prev) return; // first install: nothing stale yet
+    const guard='ml_heal_'+SHELL_VER;
+    if(sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard,'1');
+    (async function(){
+      try{ if(window.caches){ const ks=await caches.keys(); await Promise.all(ks.map(function(k){ return caches.delete(k); })); } }catch(e){}
+      try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function(r){ return r.unregister(); })); } }catch(e){}
+      try{ location.reload(); }catch(e){}
+    })();
+  }catch(e){}
+}
+mlShellHeal();
 if('serviceWorker' in navigator){
   try{
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){ r.update().catch(function(){}); }).catch(function(){});
